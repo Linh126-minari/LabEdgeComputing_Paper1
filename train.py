@@ -228,7 +228,7 @@ def train(cfg: DictConfig):
     
     # ==================== Setup ====================
     proj = Path(cfg.general.project_name)
-    output_dir = proj if proj.is_absolute() else Path(cfg.paths.logs) / proj
+    output_dir = proj if proj.is_absolute() else Path.cwd()
     output_dir.mkdir(parents=True, exist_ok=True)
     
     # Set random seed (numpy + torch để các seed tái lập được)
@@ -393,7 +393,7 @@ def train_federated(cfg: DictConfig):
     logger.info("=" * 80)
 
     proj = Path(cfg.general.project_name)
-    output_dir = proj if proj.is_absolute() else Path(cfg.paths.logs) / proj
+    output_dir = proj if proj.is_absolute() else Path.cwd()
     output_dir.mkdir(parents=True, exist_ok=True)
 
     base_seed = cfg.general.random_seed
