@@ -15,7 +15,7 @@ Ba lỗi đã sửa so với bản đầu:
      và chỉ chỗ sửa (đưa tiếng Việt sang field `note`, không xuất ra .tex).
 
 Usage:
-    python scripts/gen_param_table.py [--out notebooks/params_table.tex] [--check]
+    python scripts/gen_param_table.py [--out paper/params_table.tex] [--check]
 """
 import argparse
 import sys
@@ -182,7 +182,7 @@ def build_rows(params: dict) -> tuple[list[str], list[str]]:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--master", default=str(ROOT / "configs" / "params_master.yaml"))
-    ap.add_argument("--out", default=str(ROOT / "notebooks" / "params_table.tex"))
+    ap.add_argument("--out", default=str(ROOT / "paper" / "params_table.tex"))
     ap.add_argument("--check", action="store_true",
                     help="Chỉ validate, không ghi file (dùng cho CI)")
     args = ap.parse_args()

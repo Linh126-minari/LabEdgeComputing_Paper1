@@ -189,7 +189,7 @@ def test_generated_table_file_is_up_to_date():
     """params_table.tex phải khớp params_master hiện tại (chạy lại script nếu đỏ)."""
     from gen_param_table import build_rows
 
-    table = ROOT / "notebooks" / "params_table.tex"
+    table = ROOT / "paper" / "params_table.tex"
     if not table.exists():
         pytest.skip("Chưa sinh params_table.tex")
 

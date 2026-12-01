@@ -1,0 +1,172 @@
+% ==============================================================================
+% BIBTEX REFERENCES — LabEdgeComputing_Paper1
+% Organized by role in the project architecture
+% ==============================================================================
+
+% ------------------------------------------------------------------------------
+% 1. CORE VEC, SECURITY & DYNAMIC PRICING PAPERS ([A], [B])
+% ------------------------------------------------------------------------------
+
+@article{xue2024dynamic,
+  author    = {Xue, Jianbin and Yao, Jia and Wang, Jiahao},
+  title     = {A Dynamic Pricing Scheme for Secure Offloading and Resource Allocation Based on the Internet of Vehicles},
+  journal   = {Ad Hoc Networks},
+  volume    = {161},
+  pages     = {103545},
+  year      = {2024},
+  publisher = {Elsevier},
+  doi       = {10.1016/j.adhoc.2024.103545},
+  note      = {Core Paper [A]: Partial offloading (MEC/AUX), Paillier HE, dynamic pricing, Dueling DQN}
+}
+
+@article{xiao2023joint,
+  author    = {Xiao, Huizi and Zhao, Jun and Feng, Jie and Liu, Lei and Pei, Qingqi and Shi, Weisong},
+  title     = {Joint Optimization of Security Strength and Resource Allocation for Computation Offloading in Vehicular Edge Computing},
+  journal   = {IEEE Transactions on Wireless Communications},
+  volume    = {22},
+  number    = {12},
+  pages     = {8751--8765},
+  month     = dec,
+  year      = {2023},
+  publisher = {IEEE},
+  doi       = {10.1109/TWC.2023.3265458},
+  note      = {Core Paper [B]: Physical eavesdropper model, variable block cipher N\_i, KKT-DVFS, energy constraint C3}
+}
+
+% ------------------------------------------------------------------------------
+% 2. FEDERATED LEARNING & MULTI-AGENT VEC EXTENSION PAPERS ([P1], [P2], [P3])
+% ------------------------------------------------------------------------------
+
+@article{shen2024asynchronous,
+  author    = {Shen, Si and Shen, Guojiang and Dai, Zhehao and Zhang, Kaiyu and Kong, Xiangjie and Li, Jianxin},
+  title     = {Asynchronous Federated Deep-Reinforcement-Learning-Based Dependency Task Offloading for {UAV}-Assisted Vehicular Networks},
+  journal   = {IEEE Internet of Things Journal},
+  volume    = {11},
+  number    = {19},
+  pages     = {31561--31574},
+  month     = oct,
+  year      = {2024},
+  publisher = {IEEE},
+  doi       = {10.1109/JIOT.2024.3418488},
+  note      = {Extension Paper [P1]: Asynchronous FL aggregation, exponential staleness discounting}
+}
+
+@article{wu2025federated,
+  author    = {Wu, Huaming and Gu, Anqi and Liang, Yonghui},
+  title     = {Federated Reinforcement Learning-Empowered Task Offloading for Large Models in Vehicular Edge Computing},
+  journal   = {IEEE Transactions on Vehicular Technology},
+  volume    = {74},
+  number    = {2},
+  pages     = {1979--1991},
+  month     = feb,
+  year      = {2025},
+  publisher = {IEEE},
+  doi       = {10.1109/TVT.2024.3481876},
+  note      = {Extension Paper [P2]: Auxiliary Vehicle Algorithm (AVA) with Federated MARL}
+}
+
+@article{chen2025multiagent,
+  author    = {Chen, Xing and Xiao, Bohuai and Lin, Xinyu and Chen, Zheyi and Min, Geyong},
+  title     = {Multi-Agent Collaboration for Vehicular Task Offloading Using Federated Deep Reinforcement Learning},
+  journal   = {IEEE Transactions on Mobile Computing},
+  volume    = {24},
+  number    = {9},
+  pages     = {8856--8871},
+  month     = sep,
+  year      = {2025},
+  publisher = {IEEE},
+  doi       = {10.1109/TMC.2025.3557898},
+  note      = {Extension Paper [P3]: Edge vehicle density state rho\_ej, Erlang-C M/M/n queueing, inference early stopping}
+}
+
+% ------------------------------------------------------------------------------
+% 3. SAFE DRL, DEEP Q-LEARNING & FEDERATED LEARNING FOUNDATIONS
+% ------------------------------------------------------------------------------
+
+@inproceedings{stooke2020responsive,
+  author    = {Stooke, Adam and Achiam, Joshua and Abbeel, Pieter},
+  title     = {Responsive Safety in Reinforcement Learning by {PID} Lagrangian Methods},
+  booktitle = {Proceedings of the 37th International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {119},
+  pages     = {9133--9143},
+  year      = {2020},
+  publisher = {PMLR},
+  note      = {Foundation for PID-Lagrangian Dual Controller}
+}
+
+@inproceedings{tessler2019reward,
+  author    = {Tessler, Chen and Mankowitz, Daniel J. and Mannor, Shie},
+  title     = {Reward Constrained Policy Optimization},
+  booktitle = {Proceedings of the 7th International Conference on Learning Representations (ICLR)},
+  year      = {2019},
+  note      = {Foundation for CMDP and classical RCPO dual ascent baseline}
+}
+
+@inproceedings{wang2016dueling,
+  author    = {Wang, Ziyu and Schaul, Tom and Hessel, Matteo and van Hasselt, Hado and Lanctot, Marc and de Freitas, Nando},
+  title     = {Dueling Network Architectures for Deep Reinforcement Learning},
+  booktitle = {Proceedings of the 33rd International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {48},
+  pages     = {1995--2003},
+  year      = {2016},
+  publisher = {PMLR},
+  note      = {Foundation for Dueling DQN value-advantage architecture}
+}
+
+@inproceedings{vanhasselt2016deep,
+  author    = {van Hasselt, Hado and Guez, Arthur and Silver, David},
+  title     = {Deep Reinforcement Learning with Double {Q}-Learning},
+  booktitle = {Proceedings of the 30th AAAI Conference on Artificial Intelligence (AAAI)},
+  pages     = {2094--2100},
+  year      = {2016},
+  publisher = {AAAI Press},
+  note      = {Foundation for Double DQN overestimation mitigation}
+}
+
+@inproceedings{mcmahan2017communication,
+  author    = {McMahan, H. Brendan and Moore, Eider and Ramage, Daniel and Hampson, Seth and Ag{\"u}era y Arcas, Blaise},
+  title     = {Communication-Efficient Learning of Deep Networks from Decentralized Data},
+  booktitle = {Proceedings of the 20th International Conference on Artificial Intelligence and Statistics (AISTATS)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {54},
+  pages     = {1273--1282},
+  year      = {2017},
+  publisher = {PMLR},
+  note      = {Foundation for synchronous FedAvg baseline}
+}
+
+% ------------------------------------------------------------------------------
+% 4. CRYPTOGRAPHY, QUEUEING THEORY & REAL-WORLD MOBILITY DATASET
+% ------------------------------------------------------------------------------
+
+@inproceedings{paillier1999public,
+  author    = {Paillier, Pascal},
+  title     = {Public-Key Cryptosystems Based on Composite Degree Residuosity Classes},
+  booktitle = {Advances in Cryptology --- EUROCRYPT '99},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {1592},
+  pages     = {223--238},
+  year      = {1999},
+  publisher = {Springer},
+  doi       = {10.1007/3-540-48910-X_16},
+  note      = {Homomorphic encryption scheme for honest-but-curious MEC servers}
+}
+
+@book{kleinrock1975queueing,
+  author    = {Kleinrock, Leonard},
+  title     = {Queueing Systems, Volume 1: Theory},
+  year      = {1975},
+  publisher = {John Wiley \& Sons},
+  address   = {Hoboken, NJ, USA},
+  note      = {Theoretical foundation for M/M/n Erlang-C multi-core queueing delay}
+}
+
+@misc{riobus2019dataset,
+  author       = {{Secretaria Municipal de Transportes (SMTR), Prefeitura do Rio de Janeiro}},
+  title        = {{GPS} Trajectory Dataset of Municipal Transit Buses in {Rio de Janeiro} ({DATA.RIO})},
+  year         = {2019},
+  howpublished = {\url{https://www.data.rio/}},
+  note         = {Real-world vehicular mobility trace (6.94M cleaned fixes across 1,989 buses) for Sim-to-Real validation}
+}
