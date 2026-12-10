@@ -1,0 +1,1261 @@
+% ==============================================================================
+% HUST Beamer Presentation — Paper 1 (Detailed Edition + Publication Diagrams)
+% Compiler: pdfLaTeX (MiKTeX / TeX Live / Overleaf) — hỗ trợ tiếng Việt (vietnam)
+% ==============================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{vietnam}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.symbols, fit, backgrounds, calc}
+\usepackage[most]{tcolorbox}
+
+\graphicspath{{figures/}}
+\usetheme{hust}
+\setbeamersize{text margin left=0.05\paperwidth, text margin right=0.05\paperwidth}
+
+% ------------------------------------------------------------------------------
+% Bảng màu học thuật (IEEE/Springer style) đồng bộ với nhận diện HUST
+% ------------------------------------------------------------------------------
+\definecolor{cardbg}{HTML}{F8F9FA}
+\definecolor{softred}{HTML}{FBECEF}
+\definecolor{softgold}{HTML}{FCF6E8}
+\definecolor{slateink}{HTML}{2B3440}
+\definecolor{mutedgray}{HTML}{5C6672}
+
+% Publication diagram palette (sharp, low-saturation academic fills)
+\definecolor{pubblue}{HTML}{2B5B84}
+\definecolor{pubbluebg}{HTML}{EDF4FA}
+\definecolor{pubgreen}{HTML}{246E4B}
+\definecolor{pubgreenbg}{HTML}{EAF6EF}
+\definecolor{pubamber}{HTML}{9A6518}
+\definecolor{pubamberbg}{HTML}{FCF5E6}
+\definecolor{pubpurple}{HTML}{654786}
+\definecolor{pubpurplebg}{HTML}{F4EEF9}
+\definecolor{pubred}{HTML}{A62639}
+\definecolor{pubredbg}{HTML}{FBECEF}
+\definecolor{pubslate}{HTML}{4A5568}
+\definecolor{pubslatebg}{HTML}{F1F4F7}
+\definecolor{roadgray}{HTML}{ECEFF2}
+
+% Hộp nội dung phẳng sắc nét (sharp corners, academic style)
+\newtcolorbox{hustbox}[2][]{
+  colback=cardbg,
+  colframe=hustblack1,
+  borderline west={2.5pt}{0pt}{hustred},
+  boxrule=0.45pt,
+  arc=1pt,
+  top=3pt, bottom=3pt, left=6pt, right=5pt,
+  toptitle=2pt, bottomtitle=1.5pt,
+  fonttitle=\bfseries\footnotesize\color{hustred},
+  colbacktitle=cardbg,
+  title={#2},
+  #1
+}
+
+\newtcolorbox{takeawaybox}[2][]{
+  colback=softgold,
+  colframe=hustyellow6,
+  borderline west={2.5pt}{0pt}{hustyellow},
+  boxrule=0.45pt,
+  arc=1pt,
+  top=3pt, bottom=3pt, left=6pt, right=5pt,
+  toptitle=2pt, bottomtitle=1.5pt,
+  fonttitle=\bfseries\footnotesize\color{hustblack},
+  colbacktitle=softgold,
+  title={#2},
+  #1
+}
+
+\newtcolorbox{infobox}[2][]{
+  colback=pubbluebg,
+  colframe=pubblue!40,
+  borderline west={2.5pt}{0pt}{pubblue},
+  boxrule=0.45pt,
+  arc=1pt,
+  top=3pt, bottom=3pt, left=6pt, right=5pt,
+  toptitle=2pt, bottomtitle=1.5pt,
+  fonttitle=\bfseries\footnotesize\color{pubblue},
+  colbacktitle=pubbluebg,
+  title={#2},
+  #1
+}
+
+% Làm gọn khoảng cách itemize
+\setlength{\leftmargini}{1.15em}
+\setbeamertemplate{itemize item}{\color{hustred}\scriptsize$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{pubslate}\scriptsize$\bullet$}
+
+% Biểu tượng xe top-down phẳng sắc nét cho sơ đồ TikZ (khai báo ở preamble)
+\newcommand{\drawcar}[4]{% x, y, color, label
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[#3, rounded corners=1.2pt] (-0.36,-0.15) rectangle (0.36,0.15);
+    \fill[white, fill opacity=0.35] (-0.20,-0.10) rectangle (0.20,0.10);
+    \draw[white, line width=0.45pt] (-0.12,-0.08) -- (-0.12,0.08) (0.12,-0.08) -- (0.12,0.08);
+    \node[font=\tiny\bfseries, color=white] at (0,0) {#4};
+  \end{scope}
+}
+
+% ------------------------------------------------------------------------------
+% Thông tin trang bìa
+% ------------------------------------------------------------------------------
+\title{Tối ưu Đồng thời Bảo mật,\\Định giá Động và Phân bổ\\Tài nguyên trong VEC}
+\subtitle{\textbf{Học Tăng cường có Ràng buộc (PID-Lagrangian)\\\& Học Liên kết Bất đồng bộ (AF-CDRL)}}
+\author{Nhóm Nghiên cứu Điện toán Biên Xe cộ (HUST)}
+\date{Báo cáo Chi tiết Kết quả Nghiên cứu — Paper 1}
+
+% ==============================================================================
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% SLIDE 1: TRANG BÌA (HUST OFFICIAL 16:9 COVER)
+% ------------------------------------------------------------------------------
+\begin{frame}[noframenumbering,Title]
+  \maketitle
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 2: MỤC LỤC
+% ------------------------------------------------------------------------------
+\begin{frame}{Nội dung Trình bày}
+  \framesubtitle{Cấu trúc báo cáo chi tiết Paper 1 và phần Phụ lục giải thích số liệu}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \tableofcontents
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{takeawaybox}{Câu hỏi Nghiên cứu Trọng tâm}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{RQ1 (Chi phí \& An toàn):} Làm sao tối thiểu hóa tổng chi phí (năng lượng, thuê biên, rò rỉ bảo mật) mà vẫn giữ chặt hạn chót ($\le 5\%$) và pin ($E \le 0.4\text{ J}$)?
+          \item \textbf{RQ2 (Chuyển giao Sim-to-Real):} Chính sách học trên mô phỏng có giữ được hiệu năng khi chạy trên dữ liệu GPS xe buýt thực tế?
+          \item \textbf{RQ3 (Mở rộng Đội xe):} Điều phối đa phương tiện phân tán thế nào khi kết nối trạm RSU ngắt quãng và hàng đợi biên tắc nghẽn?
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+\section{1. Mô tả Bài toán và Các Vấn đề Kỹ thuật}
+% ==============================================================================
+
+% ------------------------------------------------------------------------------
+% SLIDE 3: MÔ TẢ BÀI TOÁN VEC
+% ------------------------------------------------------------------------------
+\begin{frame}{Bối cảnh và Mô tả Bài toán Offloading trong VEC}
+  \framesubtitle{Bài toán quyết định phân bổ tác vụ thời gian thực trên mạng phương tiện kết nối (IoV)}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{hustbox}{Kịch bản Ứng dụng \& Thực thể Hệ thống}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Tác vụ xe tự hành:} nhận diện vật cản, hợp nhất cảm biến LiDAR/Camera, lập bản đồ cục bộ $\Rightarrow$ khối lượng lớn ($100$--$1000\text{ kbit}$), hạn chót chặt ($\tau_{\mathrm{app}} = 1.0\text{ s}$).
+          \item \textbf{Tập phương tiện người dùng $\mathcal{U}$ ($U=10$):} CPU cục bộ hạn chế ($F^{\mathrm{loc}} = 1\text{ GHz}$) và ngân sách pin mỗi tác vụ $E_{\max} = 0.4\text{ J}$.
+          \item \textbf{Ba nhánh xử lý khả dụng cho mỗi tác vụ:}
+          \begin{itemize}
+            \item \emph{Local:} xử lý trên OBU xe — không mất phí thuê, không rò rỉ nhưng tốn pin theo $f^2$.
+            \item \emph{AUX ($N=3$ xe hỗ trợ):} thuê CPU rỗi ($2\text{ GHz}$) qua kênh V2V giá rẻ nhưng dễ bị nghe lén.
+            \item \emph{MEC ($J=1$ trạm RSU):} CPU mạnh ($3\text{ GHz}$, 4 nhân) qua V2I nhưng đắt và \emph{honest-but-curious}.
+          \end{itemize}
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{infobox}{Bốn Chiều Đánh đổi Đồng thời cần Tối ưu}
+        \scriptsize
+        Tại mỗi khe thời gian $t$, xe $u$ phải chọn đồng thời:
+        \begin{enumerate}
+          \item \textbf{Tỷ lệ chia tải ($\alpha_u^{(l)}, \alpha_u^{(b)}$):} giữ cục bộ hay đẩy ra nút biên?
+          \item \textbf{Đích offload ($b \in \{\text{MEC}, \text{AUX}\}$):} cân bằng giá dịch vụ, khoảng cách và độ ổn định liên kết.
+          \item \textbf{Tài nguyên thuê ($\beta_u$) \& Tần số CPU ($f_{\mathrm{en}}, f_l$):} đủ nhanh để kịp hạn chót mà không đốt pin.
+          \item \textbf{Độ mạnh bảo mật ($N_u$ / Paillier):} bảo vệ dữ liệu khỏi nghe lén V2V hoặc trạm MEC tò mò.
+        \end{enumerate}
+      \end{infobox}
+      \vspace{0.15em}
+      \begin{takeawaybox}{Mục tiêu Chung}
+        \scriptsize
+        Cực tiểu hóa \textbf{tổng chi phí kinh tế kỳ vọng} (năng lượng + thuê biên + rủi ro bảo mật) trong khi đảm bảo \textbf{xác suất vi phạm hạn chót $\le 5\%$} và \textbf{ngân sách năng lượng}.
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 4: SƠ ĐỒ TOPOLOGY HỆ THỐNG VEC (PUBLICATION DIAGRAM — PHONG CÁCH ẢNH 2)
+% ------------------------------------------------------------------------------
+\begin{frame}{Kiến trúc Vật lý Hệ thống VEC và Mô hình Đe dọa Hai Tầng}
+  \framesubtitle{Tương tác giữa phương tiện người dùng, xe hỗ trợ AUX, kẻ nghe lén V2V và trạm RSU/MEC}
+  \begin{center}
+    \begin{tikzpicture}[
+      scale=0.88, transform shape,
+      font=\scriptsize,
+      bs/.style={rectangle, draw=pubgreen, line width=0.7pt, fill=pubgreenbg, rounded corners=1.5pt, minimum width=6.2cm, minimum height=1.25cm},
+      callout/.style={rectangle, draw=pubred, line width=0.65pt, fill=pubredbg, rounded corners=1.2pt, align=center},
+      ap/.style={rectangle, draw=pubgreen, line width=0.6pt, fill=pubgreenbg, rounded corners=1pt, minimum size=0.38cm, inner sep=1pt},
+      v2i/.style={densely dashed, line width=0.55pt, color=pubslate},
+      offload/.style={-{Stealth[length=4pt]}, line width=0.9pt, color=pubblue},
+      threat/.style={-{Stealth[length=4pt]}, densely dashed, line width=0.8pt, color=pubred},
+      backhaul/.style={line width=0.65pt, color=pubslate}
+    ]
+      % Incoming task note (left of RSU)
+      \node[draw=pubslate!60, fill=pubslatebg, rounded corners=1pt, align=left, inner sep=3.5pt, font=\tiny] (task) at (-5.4, 2.35) {%
+        \textbf{\color{slateink}Tác vụ đến $\Gamma_u(t)$}\\
+        $s_u \in [100,1000]\text{ kb}$\\
+        $c_u = 1000\text{ cyc/bit}$\\
+        $\tau_{\mathrm{app}} = 1.0\text{ s}$
+      };
+
+      % Top Central RSU / MEC Server
+      \node[bs] (rsu) at (0, 2.35) {};
+      \node[font=\scriptsize\bfseries\color{pubgreen}] at (0, 2.72) {Trạm RSU / Máy chủ MEC $j$ (Honest-but-Curious)};
+      \draw[pubgreen!50, line width=0.45pt] (-2.9, 2.52) -- (2.9, 2.52);
+      \draw[pubgreen!50, line width=0.45pt] (0, 2.48) -- (0, 1.78);
+      \node[align=center, font=\tiny\color{slateink}] at (-1.5, 2.13) {\textbf{AF-CDRL Aggregator}\\Tổng hợp bất đồng bộ $\boldsymbol{\theta}_{\mathrm{global}}$\\Lọc độ cũ $w_u \propto |\mathcal{D}_u|e^{-\alpha\tau_u}$};
+      \node[align=center, font=\tiny\color{slateink}] at (1.5, 2.13) {\textbf{MEC Multi-Core ($n_c=4$)}\\$F_j=3\text{ GHz}$, Hàng đợi Erlang-C\\Tính trên bản mã Paillier ($P_{\mathrm{leak}}=0$)};
+
+      % Dynamic pricing badge on right
+      \node[draw=pubamber, fill=pubamberbg, rounded corners=1pt, align=center, inner sep=3.5pt, font=\tiny] (price) at (5.35, 2.35) {%
+        \textbf{\color{pubamber}Định giá Động}\\
+        $g_b(t) = g_{b0}\big[1 + b_b\frac{U_b}{U_{\max}}\big]$\\
+        Tăng giá theo tải thực
+      };
+
+      \draw[-{Stealth[length=4pt]}, line width=0.6pt, color=pubslate] (task.east) -- (rsu.west);
+      \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}, line width=0.6pt, color=pubamber] (rsu.east) -- (price.west);
+
+      % Wired backhaul to RSU antennas
+      \coordinate (bus_y) at (0, 1.42);
+      \draw[backhaul] (rsu.south) -- (0, 1.42);
+      \draw[backhaul] (-4.0, 1.42) -- (4.0, 1.42);
+      \draw[backhaul] (-4.0, 1.42) -- (-4.0, 0.25);
+      \draw[backhaul] (0, 1.42) -- (0, 0.25);
+      \draw[backhaul] (4.0, 1.42) -- (4.0, 0.25);
+      \node[font=\tiny\color{pubslate}] at (2.15, 1.56) {Liên kết quang RSU--MEC};
+
+      % Road strip
+      \fill[roadgray] (-6.5, -1.25) rectangle (6.5, -0.05);
+      \draw[pubslate!35, line width=0.5pt] (-6.5, -0.05) -- (6.5, -0.05);
+      \draw[pubslate!35, line width=0.5pt] (-6.5, -1.25) -- (6.5, -1.25);
+      \draw[white, dashed, line width=0.9pt] (-6.4, -0.65) -- (6.4, -0.65);
+
+      % Coverage circles (semi-transparent academic blue)
+      \draw[pubblue!65, fill=pubbluebg, fill opacity=0.35, line width=0.55pt] (-4.0, -0.25) circle (1.55cm);
+      \draw[pubblue!65, fill=pubbluebg, fill opacity=0.35, line width=0.55pt] (0.0, -0.25) circle (1.55cm);
+      \draw[pubblue!65, fill=pubbluebg, fill opacity=0.35, line width=0.55pt] (4.0, -0.25) circle (1.55cm);
+
+      % AP / RSU icons
+      \node[ap] (ap1) at (-4.0, 0.25) {\tiny\color{pubgreen}\textbf{R1}};
+      \node[ap] (ap2) at (0.0, 0.25) {\tiny\color{pubgreen}\textbf{R2}};
+      \node[ap] (ap3) at (4.0, 0.25) {\tiny\color{pubgreen}\textbf{R3}};
+      \node[right=1pt of ap1, font=\tiny\bfseries\color{pubgreen}] {$\mathrm{RSU}_1$};
+      \node[right=1pt of ap2, font=\tiny\bfseries\color{pubgreen}] {$\mathrm{RSU}_2$};
+      \node[right=1pt of ap3, font=\tiny\bfseries\color{pubgreen}] {$\mathrm{RSU}_3$};
+
+      % Vehicles on road (dùng macro \drawcar từ preamble)
+      \drawcar{-4.55}{-0.35}{pubblue}{$u_1$}
+      \drawcar{-3.35}{-0.95}{pubgreen!85!black}{$\mathrm{AV}_1$}
+      \drawcar{-0.55}{-0.35}{pubblue}{$u_2$}
+      \drawcar{0.75}{-0.35}{pubgreen!85!black}{$\mathrm{AV}_2$}
+      % Eavesdropper in red frame
+      \draw[pubred, line width=0.7pt, fill=pubredbg, rounded corners=1pt] (-0.38,-1.18) rectangle (0.68,-0.72);
+      \drawcar{0.15}{-0.95}{pubred}{$E_1$}
+      % Vehicle under R3
+      \drawcar{3.75}{-0.35}{pubblue}{$u_3$}
+      % Out of coverage straggler
+      \drawcar{5.95}{-0.95}{pubslate!60}{$u_4$}
+
+      % Links
+      \draw[offload] (-4.55, -0.18) -- (ap1.south);
+      \draw[v2i] (-3.35, -0.78) -- (ap1.south);
+      \draw[offload] (-0.18, -0.35) -- node[above=1pt, font=\tiny\color{pubblue}] {V2V ($N_u$)} (0.38, -0.35);
+      \draw[offload] (-0.55, -0.18) -- node[left=2pt, font=\tiny\color{pubblue}] {V2I ($2\times$)} (ap2.south);
+      \draw[threat] (0.15, -0.78) -- (0.10, -0.37);
+      \draw[v2i] (3.75, -0.18) -- (ap3.south);
+
+      % Callout box for Threat Model (exact style of Image 2)
+      \node[callout, text width=6.1cm, inner sep=3pt] (warn) at (0.15, -2.05) {%
+        \textbf{\color{pubred}Hai mô hình đe dọa bất đối xứng}\\[1pt]
+        {\tiny\color{slateink}Nhánh MEC: Paillier HE ($800\text{ cyc/bit}$, phình $2\times$, $P_{\mathrm{leak}}=0$)}\\
+        {\tiny\color{pubred}Nhánh V2V (AUX): Kẻ nghe lén $E_1$ $\Rightarrow$ Mã khối động $N_u \in \{8,16,32,64\}$}
+      };
+      \draw[pubred, line width=0.6pt] (0.15, -1.18) -- (warn.north);
+
+      % Labels left & right below road
+      \node[font=\tiny\bfseries\color{pubblue}, align=left] at (-4.6, -1.55) {Xe người dùng $u$ \& Xe hỗ trợ AV\\Trong vùng phủ $\mathcal{V}_{\mathrm{active}}$ ($d_{u,j} \le R_{ej}$)};
+      \node[font=\tiny\color{pubslate}, align=right] at (5.65, -1.55) {Ngoài vùng phủ\\(Straggler — không chặn AF-CDRL)};
+
+      % Bottom Legend Strip (identical to Image 2)
+      \draw[pubslate!35, line width=0.45pt] (-6.5, -2.85) -- (6.5, -2.85);
+      \draw[v2i] (-6.3, -3.10) -- (-5.6, -3.10);
+      \node[right, font=\tiny\color{slateink}] at (-5.55, -3.10) {Liên kết V2I khả dụng};
+      \draw[offload] (-3.1, -3.10) -- (-2.4, -3.10);
+      \node[right, font=\tiny\color{slateink}] at (-2.35, -3.10) {Offload tác vụ (V2I / V2V)};
+      \draw[threat] (0.45, -3.10) -- (1.15, -3.10);
+      \node[right, font=\tiny\color{pubred}] at (1.2, -3.10) {Nghe lén V2V};
+      \draw[pubblue!70, fill=pubbluebg, fill opacity=0.5] (3.35, -3.10) circle (0.11cm);
+      \node[right, font=\tiny\color{slateink}] at (3.52, -3.10) {Bán kính phủ $R_{ej}=300\text{ m}$};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 5: BỐN NÚT THẮT KỸ THUẬT
+% ------------------------------------------------------------------------------
+\begin{frame}{Bốn Nút thắt Kỹ thuật trong Bài toán Offloading VEC}
+  \framesubtitle{Phân tích nguyên nhân khiến các phương pháp DRL và FL truyền thống suy giảm hiệu năng}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{hustbox}{1. Kênh truyền Fading \& Hạn chót Động}
+        \footnotesize
+        \begin{itemize}
+          \item Xe di chuyển liên tục làm khoảng cách $d_{u,j}(t), d_{u,n}(t)$ thay đổi nhanh, kết hợp fading Rayleigh $|\xi|^2$.
+          \item Thời gian lưu trú trong vùng phủ hữu hạn ($t_{\mathrm{MEC}}^w, t_{\mathrm{V2V}}^w$) co hẹp hạn chót thực tế xuống dưới $\tau_{\mathrm{app}} = 1.0\text{ s}$.
+        \end{itemize}
+      \end{hustbox}
+      \vspace{0.25em}
+      \begin{hustbox}{3. Bẫy Phạt Cố định \& Dao động RCPO}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Phạt cố định lớn ($\lambda_p = 100$):} ép tác nhân chọn phương án đắt đỏ (mua MEC nhiều) chỉ để né phạt.
+          \item \textbf{RCPO cổ điển (tích phân thuần):} trễ pha $90^\circ$ gây \emph{integral windup} và dao động vòng lặp (\emph{limit cycle}).
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{hustbox}{2. Đánh đổi Bảo mật Bất đối xứng ở 2 Tầng}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Trạm MEC (Paillier HE):} bảo mật tuyệt đối ($P_{\mathrm{leak}}=0$) nhưng tốn $800\text{ cycles/bit}$ và phình bản mã $2\times$ trên uplink.
+          \item \textbf{Xe AUX (Mã khối V2V):} nhẹ ($90\text{ cycles/bit}$) nhưng chịu rủi ro rò rỉ $1 - (N_u/N_f)^{n_u^e}$ tùy số kẻ nghe lén.
+        \end{itemize}
+      \end{hustbox}
+      \vspace{0.25em}
+      \begin{hustbox}{4. Tắc nghẽn Hàng đợi MEC \& Điểm nghẽn Straggler}
+        \footnotesize
+        \begin{itemize}
+          \item Nhiều xe offload đồng thời tạo hàng đợi đa nhân tại RSU; bỏ qua hàng đợi làm ước lượng trễ sai lệch.
+          \item \texttt{FedAvg} đồng bộ phải đợi đủ mọi xe $\Rightarrow$ một xe ra khỏi vùng phủ làm treo cả đội xe.
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+\section{2. Mô hình Toán học Hệ thống}
+% ==============================================================================
+
+% ------------------------------------------------------------------------------
+% SLIDE 6: MÔ HÌNH TÁC VỤ, DI ĐỘNG & KÊNH TRUYỀN
+% ------------------------------------------------------------------------------
+\begin{frame}{Mô hình Tác vụ, Hạn chót Động và Kênh truyền Vô tuyến}
+  \framesubtitle{Liên kết động học phương tiện với dung lượng kênh Shannon--Rayleigh}
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{hustbox}{Phân chia Tác vụ \& Hạn chót Hiệu dụng}
+        \scriptsize
+        Tác vụ $\Gamma_u(t) = (s_u, c_u, \tau_u)$ đến theo Poisson ($\lambda$), phân tách:
+        \[\alpha_u^{(l)} + \alpha_u^{(j)} + \alpha_u^{(n)} = 1,\quad \alpha_u^{(j)} \cdot \alpha_u^{(n)} = 0.\]
+        \begin{itemize}
+          \item Ràng buộc $\alpha_u^{(j)}\alpha_u^{(n)} = 0$: mỗi tác vụ chỉ chọn tối đa một đích từ xa $b \in \{j, n\}$ để tránh nhiễu đồng kênh.
+          \item \textbf{Cửa sổ tiếp xúc phụ thuộc vận tốc $v_u(t)$:}
+          \[t_{\mathrm{MEC}}^w = \frac{d_i^{\mathrm{V2I}} - d_{u,j}}{v_u}, \quad t_{\mathrm{V2V}}^w = \frac{d_i^{\mathrm{V2V}} - d_{u,n}}{|v_u - v_n|}.\]
+          \item \textbf{Hạn chót hiệu dụng} ($\tau_{\mathrm{app}}=1\text{ s},\ \tau_{\min}=0.05\text{ s}$):
+          \[\tau_u(t) = \max\Big(\tau_{\min},\ \min\big(\tau_{\mathrm{app}}, t_{\mathrm{MEC}}^w, t_{\mathrm{V2V}}^w\big)\Big).\]
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{infobox}{Kênh truyền V2I \& V2V có Fading Rayleigh}
+        \scriptsize
+        Tốc độ truyền tải lên trạm MEC $j$ (băng thông $B = 1\text{ MHz}$):
+        \[R_{u,j}(t) = B \log_2\!\left(1 + \frac{p_m\, h_{u,j}(t)}{W_0}\right),\]
+        với độ lợi kênh gồm suy hao đường truyền ($\theta = 4$) và fading nhỏ:
+        \[h_{u,j}(t) = \delta_0 \left(\frac{d_0}{d_{u,j}(t)}\right)^\theta |\xi_{u,j}|^2, \quad \xi_{u,j} \sim \mathcal{CN}(0, 1).\]
+        \begin{itemize}
+          \item Tương tự cho liên kết V2V tới xe hỗ trợ $n$ với băng thông $B_{\mathrm{V2V}} = 0.8\text{ MHz}$ và khoảng cách $d_{u,n}(t)$.
+          \item $p_m = 0.2\text{ W}$, $W_0 = 3\times 10^{-13}\text{ W}$, $\delta_0 = 4.75\times 10^{-2}$ tại $d_0 = 1\text{ m}$ (hiệu chỉnh cho $\mathrm{SNR}(100\text{ m}) \approx 25\text{ dB}$).
+        \end{itemize}
+      \end{infobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 7: BẢO MẬT 2 TẦNG & HÀNG ĐỢI ĐA NHÂN ERLANG-C
+% ------------------------------------------------------------------------------
+\begin{frame}{Bảo mật Hai Tầng và Hàng đợi Đa nhân Erlang-C ($M/M/n_c$)}
+  \framesubtitle{Ghép cơ chế mật mã theo mối đe dọa và mô hình hóa trễ chờ tại trạm MEC}
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \begin{hustbox}{Tầng 1 (MEC): Mã hóa Đồng cấu Paillier}
+        \scriptsize
+        \begin{itemize}
+          \item Khóa $1024\text{ bit}$, MEC tính trực tiếp trên bản mã $\Rightarrow S_u^{(j)} = 1$ ($P_{\mathrm{leak}} = 0$).
+          \item Chi phí tiền xử lý: $C_{\mathrm{en}} = c^{\mathrm{en}}\alpha_u^{(j)} s_u$ ($c^{\mathrm{en}} = 800\text{ cyc/bit}$); phình bản mã $2\times$ khi gửi uplink.
+        \end{itemize}
+      \end{hustbox}
+      \vspace{0.18em}
+      \begin{takeawaybox}{Tầng 2 (AUX): Mã khối Động trên Kênh V2V}
+        \scriptsize
+        \begin{itemize}
+          \item Chọn độ dài khối $N_u \in \{8, 16, 32, 64\}\text{ bits}$, nhẹ ($q_0 = 90\text{ cyc/bit}$, $\kappa_N = 0.1$):
+          \[q^{\mathrm{en}}(N_u) = q_0\!\left(1 + \kappa_N \log_2\tfrac{N_u}{8}\right).\]
+          \item Độ mạnh bảo mật trước $n_u^e$ kẻ nghe lén ($N_f = 64$):
+          \[S_u^{(n)} = \left(\frac{N_u}{N_f}\right)^{n_u^e}, \quad \mathbb{E}[n_u^e] = \pi d_{u,n}^2 \rho \frac{N_l}{3 v_{\max}}.\]
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{infobox}{Hàng đợi Đa nhân Erlang-C tại Trạm MEC}
+        \scriptsize
+        MEC $j$ có $n_c = 4$ nhân ($f_c = F_j / n_c$), lưu lượng đến $\Lambda_j(t)$, tốc độ phục vụ mỗi nhân $\mu_c = \frac{f_c}{s_u c_u}$, hệ số tải $\rho_j = \frac{A_j}{n_c} < 1$ ($A_j = \Lambda_j/\mu_c$):
+        \[P_Q(n_c, A_j) = \frac{\dfrac{A_j^{n_c}}{n_c!(1 - \rho_j)}}{\displaystyle\sum_{k=0}^{n_c - 1} \frac{A_j^k}{k!} + \frac{A_j^{n_c}}{n_c!(1 - \rho_j)}}, \quad W_q^{(j)} = \frac{P_Q(n_c, A_j)}{n_c \mu_c - \Lambda_j}.\]
+        \textbf{Tổng thời gian xử lý nhánh từ xa $T_r$ tại MEC $j$:}
+        \[T_r = \underbrace{\frac{2\,\alpha_u^{(j)} s_u}{R_{u,j}}}_{\text{Uplink}} + \underbrace{W_q^{(j)}(t)}_{\text{Chờ Erlang-C}} + \underbrace{\frac{\alpha_u^{(j)} s_u c_u}{\beta_u F_j}}_{\text{Thực thi}}.\]
+        (Với xe AUX $b=n$: chạy trên tài nguyên rỗi chuyên biệt nên $W_q^{(n)} = 0$.)
+      \end{infobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 8: KKT-DVFS & HÀM CHI PHÍ KINH TẾ
+% ------------------------------------------------------------------------------
+\begin{frame}{Tối ưu Lồi KKT-DVFS ($O(1)$) và Hàm Chi phí Kinh tế}
+  \framesubtitle{Giải chính xác tần số CPU cục bộ dạng đóng thay vì rời rạc hóa trong mạng DRL}
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \begin{hustbox}{Bài toán Lồi DVFS \& Nghiệm đóng KKT}
+        \scriptsize
+        Năng lượng CMOS cho mã hóa ($C_{\mathrm{en}}$) và tính cục bộ ($C_l = \alpha_u^{(l)} s_u c_u$):
+        \[\min_{f_{\mathrm{en}}, f_l \le F^{\mathrm{loc}}} \kappa \big(C_{\mathrm{en}} f_{\mathrm{en}}^2 + C_l f_l^2\big)\]
+        \[\text{s.t.}\;\; \frac{C_{\mathrm{en}}}{f_{\mathrm{en}}} + \frac{C_l}{f_l} \le \tau_u, \;\; \frac{C_{\mathrm{en}}}{f_{\mathrm{en}}} + T_r \le \tau_u.\]
+        Hàm mục tiêu lồi chặt $\Rightarrow$ điều kiện KKT cho nghiệm tối ưu toàn cục trong $O(1)$:
+        \begin{align*}
+          f_{\mathrm{en}}^* &= \min\!\left(F^{\mathrm{loc}},\ \max\!\left(\frac{C_{\mathrm{en}}}{\tau_u - T_r},\ \frac{C_{\mathrm{en}} + C_l}{\tau_u}\right)\right), \\
+          f_l^* &= \min\!\left(F^{\mathrm{loc}},\ \frac{C_l}{\tau_u - C_{\mathrm{en}}/f_{\mathrm{en}}^*}\right).
+        \end{align*}
+        \textbf{Lợi ích:} loại 2 biến liên tục khỏi DRL và đẩy $E_u^{\mathrm{loc}}$ sát cận dưới lý thuyết.
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{takeawaybox}{Hàm Mục tiêu Chi phí Kinh tế $C_u(t)$}
+        \scriptsize
+        \begin{align*}
+          C_u(t) &= \underbrace{\lambda^l E_u^{\mathrm{loc}} + \lambda^b E_u^{\mathrm{tx}}}_{C_{\mathrm{energy}}} \\
+                 &+ \underbrace{g_b(t)\,\frac{\alpha_u^{(b)} s_u c_u}{10^9}}_{C_{\mathrm{service}}} + \underbrace{\varpi_s\,\alpha_u^{(b)} s_u\big(1 - S_u^{(b)}\big)}_{C_{\mathrm{security}}}.
+        \end{align*}
+        \begin{itemize}
+          \item \textbf{Định giá động theo tải nút biên:}
+          \[g_b(t) = g_{b0}\!\left[1 + b_b \frac{U_b(t)}{U_{\max}}\right]\lambda_{\mathrm{res}}(\beta_u).\]
+          \item $\varpi_s = 10^{-7}\text{ cents/bit}$: đơn giá phạt lượng bit rò rỉ kỳ vọng trên kênh V2V.
+          \item Nhánh Local \& MEC-Paillier có $1 - S = 0$ $\Rightarrow$ không tạo thưởng giả cho việc offload.
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+\section{3. Bộ điều khiển PID-Lagrangian và Cấu trúc Mạng}
+% ==============================================================================
+
+% ------------------------------------------------------------------------------
+% SLIDE 9: CÔNG THỨC HÓA CMDP & BỘ ĐIỀU KHIỂN PID-LAGRANGIAN
+% ------------------------------------------------------------------------------
+\begin{frame}{Công thức hóa CMDP và Bộ điều khiển Đối ngẫu PID-Lagrangian}
+  \framesubtitle{Khắc phục hiện tượng integral windup và dao động vòng lặp (limit cycle) của RCPO}
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{hustbox}{Bài toán CMDP \& Hạn chế của RCPO}
+        \scriptsize
+        \[\min_\theta \mathbb{E}\!\left[\sum_{t=1}^H C_u(t)\right] \;\;\text{s.t.}\;\; \mathbb{E}[v_T] \le \delta_T\ (5\%),\;\; \mathbb{E}[v_E] \le \delta_E.\]
+        Hàm đối ngẫu Lagrangian:
+        \[\mathcal{L}(\theta, \lambda_T, \lambda_E) = \mathbb{E}\!\left[\sum C_u(t)\right] + \lambda_T(\bar{v}_T - \delta_T) + \lambda_E(\bar{v}_E - \delta_E).\]
+        \begin{itemize}
+          \item \textbf{RCPO cổ điển:} $\lambda_{k+1} = [\lambda_k + \eta_\lambda e_k]^+$ là bộ tích phân thuần túy ($H(s) = \eta_\lambda/s$), trễ pha $90^\circ$.
+          \item Khi vi phạm giảm về dưới $\delta$, $\lambda_k$ vẫn còn cao $\Rightarrow$ ép chính sách quá bảo thủ rồi bật ngược gây dao động.
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{takeawaybox}{Luật Cập nhật PID ($K_P=0.1,\ K_I=0.05,\ K_D=0.02$)}
+        \scriptsize
+        Với sai số cuối episode $e_k = \hat{v}_k - \delta$ (cho cả $T$ và $E$):
+        \begin{align*}
+          I_k &= \mathrm{clip}\big(I_{k-1} + K_I e_k,\ 0,\ \lambda_{\max}\big), \\
+          \lambda_k &= \mathrm{clip}\big(K_P e_k + I_k + K_D (e_k - e_{k-1}),\ 0,\ \lambda_{\max}\big).
+        \end{align*}
+        Phần thưởng hiệu dụng truyền vào Q-learning:
+        \[r_t^{\mathrm{eff}} = -C_u(t) - \lambda_T v_{T,t} - \lambda_E v_{E,t}.\]
+      \end{takeawaybox}
+      \vspace{0.15em}
+      \begin{infobox}{Cơ chế Giảm chấn của 3 Thành phần}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{P ($K_P e_k$):} phản ứng tức thời khi vi phạm vượt ngưỡng.
+          \item \textbf{I ($I_k$ có kẹp trần):} triệt tiêu sai số xác lập, chống \emph{windup}.
+          \item \textbf{D ($+K_D \Delta e_k$):} bơm phạt sớm khi vi phạm đang tăng ($\Delta e_k > 0$) và \textbf{chủ động hạ $\lambda_k$ sớm} khi vi phạm đang giảm ($\Delta e_k < 0$).
+        \end{itemize}
+      \end{infobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 10: SƠ ĐỒ KIẾN TRÚC MẠNG & VÒNG LẶP HUẤN LUYỆN (PHONG CÁCH ẢNH 1)
+% ------------------------------------------------------------------------------
+\begin{frame}{Kiến trúc Mạng Dueling DDQN và Luồng Huấn luyện (Thuật toán 1)}
+  \framesubtitle{Tách bạch suy luận có mặt nạ hành động, thực thi KKT-DVFS + PID và huấn luyện Double-Q}
+  \begin{center}
+    \begin{tikzpicture}[
+      scale=0.71, transform shape,
+      font=\tiny,
+      sbox/.style={rectangle, draw=pubblue!70, fill=pubbluebg, line width=0.55pt, rounded corners=1pt, align=center},
+      gbox/.style={rectangle, draw=pubgreen!70, fill=pubgreenbg, line width=0.55pt, rounded corners=1pt, align=center},
+      abox/.style={rectangle, draw=pubamber!80, fill=pubamberbg, line width=0.55pt, rounded corners=1pt, align=center},
+      pbox/.style={rectangle, draw=pubpurple!75, fill=pubpurplebg, line width=0.55pt, rounded corners=1pt, align=center},
+      rbox/.style={rectangle, draw=pubred!75, fill=pubredbg, line width=0.55pt, rounded corners=1pt, align=center},
+      nbox/.style={rectangle, draw=pubslate!65, fill=pubslatebg, line width=0.55pt, rounded corners=1pt, align=center},
+      darr/.style={-{Stealth[length=3.8pt]}, line width=0.6pt, color=slateink},
+      parr/.style={-{Stealth[length=3.8pt]}, densely dashed, line width=0.6pt, color=pubpurple},
+      marr/.style={-{Stealth[length=3.8pt]}, dash dot, line width=0.6pt, color=pubslate}
+    ]
+      % ==================== PANEL (a) ====================
+      \node[anchor=west, font=\scriptsize\bfseries\color{pubgreen}] at (-6.9, 3.35) {(a) Quyết định Offloading và Action Masking trên phương tiện $u$};
+      \draw[pubslate!35, line width=0.4pt] (-6.9, 3.16) -- (6.9, 3.16);
+
+      % State box
+      \node[sbox, text width=1.95cm, minimum height=1.75cm] (state) at (-5.85, 2.15) {%
+        \textbf{\color{pubblue}Trạng thái $\mathbf{s}_t$ (14D)}\\[2pt]
+        Tác vụ ($s_u, \tau_{\mathrm{eff}}, \omega$)\\
+        Khoảng cách \& tải\\
+        $R_{u,j}, R_{u,n}$, $n_u^e$\\
+        Mật độ biên $\rho_{ej}$
+      };
+
+      % Online Dueling Network block with mini MLP schematic
+      \node[nbox, text width=3.2cm, minimum height=1.05cm] (net) at (-2.75, 2.50) {};
+      \node[font=\tiny\bfseries\color{slateink}] at (-2.75, 2.90) {Online Dueling Q ($\boldsymbol{\theta}$)};
+      \node[draw=pubblue!70, fill=white, minimum width=0.55cm, minimum height=0.48cm, inner sep=1pt] (fc1) at (-3.85, 2.35) {256};
+      \node[draw=pubblue!70, fill=white, minimum width=0.55cm, minimum height=0.48cm, inner sep=1pt] (fc2) at (-3.05, 2.35) {256};
+      \node[draw=pubslate!70, fill=pubslatebg, minimum width=0.82cm, minimum height=0.22cm, inner sep=1pt] (vs) at (-1.85, 2.53) {$V(s)$: 1};
+      \node[draw=pubslate!70, fill=pubslatebg, minimum width=0.82cm, minimum height=0.22cm, inner sep=1pt] (as) at (-1.85, 2.18) {$A$: 800};
+      \draw[darr] (fc1.east) -- (fc2.west);
+      \draw[darr] (fc2.east) -- (vs.west);
+      \draw[darr] (fc2.east) -- (as.west);
+
+      % Action values vector
+      \node[gbox, minimum width=1.75cm, minimum height=0.36cm, inner sep=1pt] (qvec) at (0.65, 2.65) {$q_0 \;|\; q_1 \;|\; \cdots \;|\; q_{799}$};
+      \node[above=1pt of qvec, font=\tiny\color{slateink}] {Action values $Q_{\boldsymbol{\theta}}(\mathbf{s}_t, a)$};
+
+      % Admissibility / Masking panel
+      \node[gbox, text width=3.2cm, minimum height=0.68cm] (adm) at (-2.75, 1.52) {};
+      \node[font=\tiny\bfseries\color{pubgreen}] at (-2.75, 1.74) {Kiểm tra Khả dụng (Admissibility)};
+      \node[draw=pubgreen!60, fill=white, inner sep=1.5pt] (c1) at (-3.85, 1.40) {Vùng phủ};
+      \node[draw=pubgreen!60, fill=white, inner sep=1.5pt] (c2) at (-2.75, 1.40) {Tài nguyên};
+      \node[draw=pubgreen!60, fill=white, inner sep=1.5pt] (c3) at (-1.65, 1.40) {Suy luận sớm};
+      \draw[darr] (c1) -- (c2); \draw[darr] (c2) -- (c3);
+
+      % Binary mask & Masked policy
+      \node[gbox, minimum width=1.75cm, minimum height=0.32cm, inner sep=1pt] (mvec) at (0.65, 1.52) {$\mathbf{1} \;|\; \mathbf{0} \;|\; \cdots \;|\; \mathbf{1}$};
+      \node[below=1pt of mvec, font=\tiny\color{pubgreen}] {Binary mask $\mathbf{m}_t$};
+      \node[gbox, minimum width=1.55cm, minimum height=0.34cm, inner sep=1.5pt] (mpol) at (0.65, 2.10) {\textbf{Masked $\epsilon$-greedy}};
+
+      % Destination box
+      \node[abox, text width=1.95cm, minimum height=1.75cm] (dest) at (5.65, 2.15) {%
+        \textbf{\color{pubamber}Đích thực thi $a_t$}\\[2pt]
+        \fcolorbox{pubamber!50}{white}{\parbox{1.6cm}{\centering Local CPU ($\alpha_l$)}}\\[2pt]
+        \fcolorbox{pubamber}{pubamber!22}{\parbox{1.6cm}{\centering AUX V2V ($N_u$)}}\\[2pt]
+        \fcolorbox{pubamber!50}{white}{\parbox{1.6cm}{\centering MEC Paillier}}
+      };
+
+      % Arrows in panel (a)
+      \draw[darr] (state.east |- net.west) -- (net.west);
+      \draw[darr] (state.east |- adm.west) -- (adm.west);
+      \draw[darr] (net.east) -| ($(qvec.west)+(-0.18,0)$) -- (qvec.west);
+      \draw[darr] (adm.east) -- (mvec.west);
+      \draw[darr] (qvec.south) -- (mpol.north);
+      \draw[darr] (mvec.north) -- (mpol.south);
+      \draw[darr] (mpol.east) -- node[above, font=\tiny] {$a_t = [\alpha_l, b, \beta, N_u]$} (dest.west);
+
+      % ==================== PANEL (b) ====================
+      \node[anchor=west, font=\scriptsize\bfseries\color{pubpurple}] at (-6.9, 0.72) {(b) Giải KKT-DVFS ($O(1)$), Thực thi Môi trường và Phản hồi Đối ngẫu PID};
+      \draw[pubslate!35, line width=0.4pt] (-6.9, 0.54) -- (6.9, 0.54);
+
+      % PID Dual Memory (left)
+      \node[pbox, text width=2.85cm, minimum height=1.20cm] (pidmem) at (-5.4, -0.25) {%
+        \textbf{\color{pubpurple}Bộ nhớ Đối ngẫu PID}\\[2pt]
+        $I_k = \mathrm{clip}(I_{k-1}+K_I e_k)$\\
+        $\lambda_k = [K_P e_k + I_k + K_D \Delta e_k]^+$\\
+        $(\lambda_T, \lambda_E)$ cập nhật cuối Ep.
+      };
+
+      % KKT-DVFS & Execution (center)
+      \node[abox, text width=3.95cm, minimum height=1.20cm] (kkt) at (-0.65, -0.25) {%
+        \textbf{\color{pubamber}KKT-DVFS ($O(1)$) \& Hàng đợi Erlang-C}\\[2pt]
+        Tính $W_q^{(j)}$ ($M/M/n_c$) $\to$ Trễ nhánh xa $T_r$\\
+        Giải đóng $f_{\mathrm{en}}^*, f_l^* \le F^{\mathrm{loc}}$ tối thiểu $E_u^{\mathrm{loc}}$\\
+        Đo tổng trễ $T_t$, pin $E_t$ và chi phí $C_u(t)$
+      };
+
+      % Checks & SLA / Effective reward (right)
+      \node[rbox, text width=2.85cm, minimum height=1.20cm] (sla) at (5.15, -0.25) {%
+        \textbf{\color{pubred}Kiểm tra Ràng buộc \& Reward}\\[2pt]
+        $v_T = \mathbb{I}(T_t > \tau_u)$, $v_E = [E_t - E_{\max}]^+$\\
+        $r_t^{\mathrm{eff}} = -C_u - \lambda_T v_T - \lambda_E v_E$\\
+        Ghi $(\hat{v}_T, \hat{v}_E)$ cho cuối episode
+      };
+
+      % Arrows in panel (b)
+      \draw[darr] (dest.south) -- ++(0,-0.45) -| (kkt.north);
+      \draw[darr] (kkt.east) -- node[above, font=\tiny] {$C_u, T_t, E_t$} (sla.west);
+      \draw[parr] (sla.south) -- ++(0,-0.26) -| node[pos=0.25, below=1pt, font=\tiny\color{pubpurple}] {Sai số vi phạm $e_{T,k}, e_{E,k}$ (cuối episode)} (pidmem.south);
+      \draw[parr] (pidmem.east) -- node[above, font=\tiny\color{pubpurple}] {$\lambda_T, \lambda_E$} (kkt.west);
+
+      % ==================== PANEL (c) ====================
+      \node[anchor=west, font=\scriptsize\bfseries\color{pubslate}] at (-6.9, -2.02) {(c) Huấn luyện Masked Double-Q Learning (Huber Loss \& Adam)};
+      \draw[pubslate!35, line width=0.4pt] (-6.9, -2.20) -- (6.9, -2.20);
+
+      % Replay Buffer cylinder
+      \node[cylinder, draw=pubslate!75, fill=pubslatebg, shape border rotate=90, aspect=0.22, minimum width=2.35cm, minimum height=0.95cm, align=center, font=\tiny] (buf) at (-5.55, -3.22) {%
+        \textbf{Replay Buffer $\mathcal{D}$}\\
+        $(\mathbf{s}_t,a_t,r_t^{\mathrm{eff}},\mathbf{s}_{t+1},\mathbf{m}_{t+1})$\\
+        $|\mathcal{D}| = 10^5$
+      };
+
+      % Masked Double-Q target
+      \node[nbox, text width=4.65cm, minimum height=0.98cm] (dqn) at (-0.65, -3.22) {%
+        \textbf{\color{slateink}Masked Double-Q Target ($Y_t$)}\\[2pt]
+        Online $\boldsymbol{\theta}$ chọn $a^* = \arg\max_{a \in \mathbf{m}_{t+1}} Q_{\boldsymbol{\theta}}(\mathbf{s}_{t+1}, a)$\\
+        Target $\boldsymbol{\theta}^-$ định giá: $Y_t = r_t^{\mathrm{eff}} + \gamma Q_{\boldsymbol{\theta}^-}(\mathbf{s}_{t+1}, a^*)$
+      };
+
+      % Optimizer
+      \node[nbox, text width=3.1cm, minimum height=0.98cm] (opt) at (5.05, -3.22) {%
+        \textbf{\color{slateink}Tối ưu hóa Trọng số}\\[2pt]
+        SmoothL1 (Huber) Loss\\
+        Adam ($\mathrm{lr}=10^{-3}$, batch $64$)\\
+        Cập nhật online $\boldsymbol{\theta}$
+      };
+
+      % Arrows in panel (c) — routed cleanly inside panel (c) corridor y = -2.42
+      \draw[darr] (sla.east) -- ++(0.32,0) |- (-5.55, -2.45) node[pos=0.72, above=0.5pt, font=\tiny, fill=white, inner sep=1pt] {Lưu mẫu trải nghiệm} -- (buf.north);
+      \draw[darr] (buf.east) -- node[above, font=\tiny] {Sample} (dqn.west);
+      \draw[darr] (dqn.east) -- node[above, font=\tiny] {$Y_t$} (opt.west);
+      \draw[marr] (opt.south) -- ++(0,-0.24) -| node[pos=0.25, below=1pt, font=\tiny\color{pubslate}] {Cập nhật Target $\boldsymbol{\theta}^- \leftarrow \boldsymbol{\theta}$ (mỗi 100 bước)} (dqn.south);
+
+      % Legend strip
+      \draw[pubslate!35, line width=0.4pt] (-6.9, -4.32) -- (6.9, -4.32);
+      \draw[darr] (-4.4, -4.55) -- (-3.7, -4.55);
+      \node[right, font=\tiny\color{slateink}] at (-3.65, -4.55) {Dữ liệu / điều khiển};
+      \draw[parr] (-0.8, -4.55) -- (-0.1, -4.55);
+      \node[right, font=\tiny\color{pubpurple}] at (-0.05, -4.55) {Phản hồi ràng buộc PID};
+      \draw[marr] (3.1, -4.55) -- (3.8, -4.55);
+      \node[right, font=\tiny\color{pubslate}] at (3.85, -4.55) {Đồng bộ tham số mạng};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 11: CHI TIẾT CẤU TRÚC MẠNG DUELING DDQN & KHÔNG GIAN MDP
+% ------------------------------------------------------------------------------
+\begin{frame}{Chi tiết Cấu trúc Mạng Nơ-ron và Không gian MDP}
+  \framesubtitle{Thiết kế kiến trúc Dueling MLP tách luồng Value--Advantage và mã hóa trạng thái 14 chiều}
+  \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{infobox}{Cấu trúc Mạng \texttt{DuelingNetwork} (\texttt{networks.py})}
+        \scriptsize
+        \resizebox{\linewidth}{!}{%
+        \renewcommand{\arraystretch}{1.12}
+        \begin{tabular}{lcc}
+          \toprule
+          \textbf{Khối / Lớp mạng} & \textbf{Kích thước} & \textbf{Kích hoạt} \\
+          \midrule
+          Đầu vào trạng thái $\mathbf{s}_t$ & $14$ & Chuẩn hóa $[0,1]$ \\
+          Feature Layer 1 & $\mathrm{Linear}(14, 256)$ & ReLU \\
+          Feature Layer 2 & $\mathrm{Linear}(256, 256)$ & ReLU \\
+          \midrule
+          Value Stream $V(s)$ & $256 \to 128 \to 1$ & ReLU $\to$ Linear \\
+          Advantage Stream $A(s,a)$ & $256 \to 128 \to 800$ & ReLU $\to$ Linear \\
+          \bottomrule
+        \end{tabular}}
+        \vspace{0.15em}
+        Công thức gộp tránh bất định (\emph{identifiability}):
+        \[Q_{\boldsymbol{\theta}}(\mathbf{s}, a) = V(\mathbf{s}) + A(\mathbf{s}, a) - \frac{1}{|\mathcal{A}|}\sum_{a'} A(\mathbf{s}, a').\]
+        \begin{itemize}
+          \item \textbf{Dueling + Double + Huber:} $V(s)$ học giá trị nền đường truyền; Double DQN khử định giá quá mức; Huber Loss ổn định trước mẫu phạt lớn.
+        \end{itemize}
+      \end{infobox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{hustbox}{Giải phẫu Không gian Trạng thái (14D) \& Hành động (4D)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Vector trạng thái $\mathbf{s}_u(t) \in [0, 1]^{14}$:}
+          \begin{enumerate}
+            \item Tác vụ ($3$): kích thước $s_u$, hạn chót $\tau_{\mathrm{eff}}$, ưu tiên $\omega$.
+            \item Biên MEC \& AUX ($7$): khoảng cách $d_{u,j}, d_{u,n}$, tải CPU $U_j, U_n$, vận tốc $v_u$.
+            \item Kênh \& An ninh ($3$): tốc độ $R_{u,j}, R_{u,n}$ và số kẻ nghe lén $n_u^e$.
+            \item Đa tác nhân ($1$): mật độ xe đường biên $\rho_{ej}(t)$ quanh MEC.
+          \end{enumerate}
+          \item \textbf{Hành động rời rạc 4D ($10{\times}2{\times}10{\times}4 = 800$ tổ hợp):}
+          $a_t = [\alpha_l\ (10),\; b\ (2),\; \beta\ (10),\; N_u\ (4)]$.
+          \item \textbf{Action Masking:} gán $Q(\mathbf{s}_t, a) \leftarrow -\infty$ cho các đích ngoài vùng phủ hoặc hết tài nguyên rỗi.
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 12: BẢNG THAM SỐ HỆ THỐNG & SIÊU THAM SỐ HUẤN LUYỆN
+% ------------------------------------------------------------------------------
+\begin{frame}{Bảng Tham số Vật lý Hệ thống và Siêu tham số Huấn luyện}
+  \framesubtitle{Đồng bộ nhất quán từ tệp cấu hình nguồn (\texttt{params\_master.yaml} \& \texttt{lagrangian\_dqn.yaml})}
+  \begin{columns}[T]
+    \begin{column}{0.51\textwidth}
+      \begin{hustbox}{Tham số Vật lý Môi trường VEC}
+        \scriptsize
+        \resizebox{\linewidth}{!}{%
+        \renewcommand{\arraystretch}{1.12}
+        \begin{tabular}{llcl}
+          \toprule
+          \textbf{Nhóm} & \textbf{Tham số} & \textbf{Giá trị} & \textbf{Ký hiệu} \\
+          \midrule
+          Topology & Xe user / MEC / AUX / Att. & $10 / 1 / 3 / 11$ & $U, J, N, K$ \\
+          & Vùng phủ MEC / V2V & $300\text{ m} / 200\text{ m}$ & $R_{ej}, d_{\mathrm{V2V}}$ \\
+          Tác vụ & Kích thước / Chu kỳ & $[100,1000]\text{ kb} / 1000$ & $s_u, c_u$ \\
+          & Tốc độ đến / Hạn chót & $0.5\text{ task/s} / 1.0\text{ s}$ & $\lambda, \tau_{\mathrm{app}}$ \\
+          Tính toán & CPU Local / AUX / MEC & $1 / 2 / 3\text{ GHz}$ & $F^{\mathrm{loc}}, F_n, F_j$ \\
+          & Nhân MEC / Điện dung & $4\text{ cores} / 5{\times}10^{-28}$ & $n_c, \kappa$ \\
+          Kênh & Băng thông V2I / V2V & $1.0 / 0.8\text{ MHz}$ & $B, B_{\mathrm{V2V}}$ \\
+          & Công suất phát / Nhiễu & $0.2\text{ W} / 3{\times}10^{-13}\text{ W}$ & $p_m, W_0$ \\
+          Bảo mật & Paillier / Khối V2V & $800 / 90\text{ cyc/bit}$ & $c^{\mathrm{en}}, q_0$ \\
+          & Khung $N_f$ / Giá rò rỉ & $64\text{ bit} / 10^{-7}\text{ c/bit}$ & $N_f, \varpi_s$ \\
+          Ngân sách & Pin tối đa / Đơn giá năng lượng & $0.4\text{ J} / 1.0\text{ c/J}$ & $E_{\max}, \lambda^l$ \\
+          \bottomrule
+        \end{tabular}}
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{takeawaybox}{Siêu tham số DRL, PID \& AF-CDRL}
+        \scriptsize
+        \resizebox{\linewidth}{!}{%
+        \renewcommand{\arraystretch}{1.12}
+        \begin{tabular}{llc}
+          \toprule
+          \textbf{Nhóm} & \textbf{Siêu tham số} & \textbf{Giá trị} \\
+          \midrule
+          Dueling & Learning rate (Adam) & $10^{-3}$ \\
+          DDQN & Hệ số chiết khấu $\gamma$ & $0.95$ \\
+          & Batch size / Replay buffer & $64 / 100{,}000$ \\
+          & Target update / Warmup & $100\text{ steps} / 2{,}000$ \\
+          & Khám phá $\epsilon$ (linear 30\%) & $1.0 \to 0.01$ \\
+          \midrule
+          PID-Lag. & Hệ số $K_P / K_I / K_D$ & $0.1 / 0.05 / 0.02$ \\
+          & Khởi tạo $\lambda_T, \lambda_E$ / Trần & $1.0 / 100.0$ \\
+          & Ngưỡng vi phạm $\delta_T, \delta_E$ & $5.0\% / 0.0\text{ J}$ \\
+          \midrule
+          AF-CDRL & Chu kỳ tổng hợp $E_{\mathrm{agg}}$ & $5\text{ episodes}$ \\
+          & Suy giảm độ cũ $\alpha_{\mathrm{stale}}$ & $0.5$ \\
+          & Early stop $\tau_{\mathrm{stop}} / M_{\mathrm{pat}}$ & $0.03 / 20\text{ steps}$ \\
+          \bottomrule
+        \end{tabular}}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+\section{4. Mở rộng Đa tác nhân Bất đồng bộ (AF-CDRL)}
+% ==============================================================================
+
+% ------------------------------------------------------------------------------
+% SLIDE 13: SƠ ĐỒ KIẾN TRÚC AF-CDRL (PUBLICATION SHARP-BOX STYLE)
+% ------------------------------------------------------------------------------
+\begin{frame}{Mở rộng Đội xe: Kiến trúc Học Liên kết Bất đồng bộ (AF-CDRL)}
+  \framesubtitle{Loại bỏ điểm nghẽn straggler, lọc gradient lạc hậu và bảo vệ quyền riêng tư hành trình}
+  \begin{center}
+    \begin{tikzpicture}[
+      scale=0.88, transform shape,
+      font=\tiny,
+      rsubox/.style={rectangle, draw=pubgreen, fill=pubgreenbg, line width=0.65pt, rounded corners=1.2pt, align=center},
+      pbox/.style={rectangle, draw=pubpurple!75, fill=pubpurplebg, line width=0.55pt, rounded corners=1pt, align=center},
+      vbox/.style={rectangle, draw=pubblue!75, fill=pubbluebg, line width=0.55pt, rounded corners=1pt, align=center, text width=2.45cm, minimum height=1.12cm},
+      sbox/.style={rectangle, draw=pubslate!60, dashed, fill=pubslatebg, line width=0.55pt, rounded corners=1pt, align=center, text width=2.45cm, minimum height=1.12cm, text=mutedgray},
+      uarr/.style={-{Stealth[length=4pt]}, line width=0.7pt, color=pubblue},
+      barr/.style={-{Stealth[length=4pt]}, densely dashed, line width=0.65pt, color=pubgreen},
+      darr/.style={-{Stealth[length=4pt]}, dotted, line width=0.65pt, color=pubslate}
+    ]
+      % Panel (a) RSU Parameter Server
+      \node[anchor=west, font=\scriptsize\bfseries\color{pubgreen}] at (-6.6, 3.15) {(a) Bộ Tổng hợp Bất đồng bộ tại RSU (Mỗi $E_{\mathrm{agg}} = 5$ episodes)};
+      \draw[pubslate!35, line width=0.4pt] (-6.6, 2.96) -- (6.6, 2.96);
+
+      \node[rsubox, text width=3.55cm, minimum height=1.15cm] (filter) at (-4.65, 2.22) {%
+        \textbf{\color{pubgreen}1. Lọc Vùng phủ $\mathcal{V}_{\mathrm{active}}$}\\[2pt]
+        $\mathcal{V}_{\mathrm{active}} = \{u \mid d_{u,j} \le R_{ej}\}$\\
+        Nếu $|\mathcal{V}_{\mathrm{active}}| \ge M_{\min}$: kích hoạt\\
+        (Không chờ xe ngoài vùng phủ)
+      };
+
+      \node[pbox, text width=4.05cm, minimum height=1.15cm] (stale) at (-0.1, 2.22) {%
+        \textbf{\color{pubpurple}2. Trọng số Chiết khấu Độ cũ}\\[2pt]
+        $w_u(k) \propto |\mathcal{D}_u| \cdot \exp(-\alpha_{\mathrm{stale}}\tau_u)$\\
+        $\tau=0 \to 100\% \;\cdot\; \tau=1 \to 60.6\% \;\cdot\; \tau=4 \to 13.5\%$
+      };
+
+      \node[rsubox, text width=3.75cm, minimum height=1.15cm] (blend) at (4.55, 2.22) {%
+        \textbf{\color{pubgreen}3. Cập nhật Mềm Toàn cục}\\[2pt]
+        $\boldsymbol{\theta}_{\mathrm{global}} \leftarrow (1-\gamma_{\mathrm{fed}})\boldsymbol{\theta}_{\mathrm{global}}$\\
+        $+ \gamma_{\mathrm{fed}} \sum_{u \in \mathcal{V}_{\mathrm{active}}} w_u \boldsymbol{\theta}_u$
+      };
+
+      \draw[-{Stealth[length=4pt]}, line width=0.65pt, color=slateink] (filter.east) -- (stale.west);
+      \draw[-{Stealth[length=4pt]}, line width=0.65pt, color=slateink] (stale.east) -- (blend.west);
+
+      % Panel (b) Fleet Vehicles (placed cleanly below routing bus)
+      \node[anchor=west, font=\scriptsize\bfseries\color{pubblue}] at (-6.6, 0.55) {(b) Huấn luyện Cục bộ Song song trên Đội xe (Giữ riêng tư dữ liệu GPS \& Buffer $\mathcal{D}_u$)};
+      \draw[pubslate!35, line width=0.4pt] (-6.6, 0.36) -- (6.6, 0.36);
+
+      \node[vbox] (v1) at (-4.9, -0.55) {\textbf{\color{pubblue}Xe $u_1$ (Trong vùng)}\\$\tau_1 = 0$ (mới nhất)\\Cảm nhận $\rho_{ej}$ + Early Stop\\Upload $\boldsymbol{\theta}_1$ ($100\%$)};
+      \node[vbox] (v2) at (-1.65, -0.55) {\textbf{\color{pubblue}Xe $u_2$ (Trễ 1 vòng)}\\$\tau_2 = 1$ vòng\\Buffer riêng $\mathcal{D}_2$\\Upload $\boldsymbol{\theta}_2$ ($60.6\%$)};
+      \node[vbox] (v3) at (1.65, -0.55) {\textbf{\color{pubblue}Xe $u_3$ (Vừa vào lại)}\\$\tau_3 = 4$ vòng\\Giảm nhiễu gradient cũ\\Upload $\boldsymbol{\theta}_3$ ($13.5\%$)};
+      \node[sbox] (v4) at (4.9, -0.55) {\textbf{Xe $u_4$ (Straggler)}\\$d_{4,j} > R_{ej}$ (mất sóng)\\Tiếp tục train cục bộ\\Không chặn vòng FL};
+
+      % Arrows routed cleanly in the dedicated corridor y = 0.85 .. 1.45
+      \draw[uarr] ($(v1.north)+(-0.35,0)$) -- ($(v1.north)+(-0.35,0.95)$) -| (filter.south);
+      \draw[uarr] ($(v2.north)+(-0.35,0)$) -- ($(v2.north)+(-0.35,0.95)$) -| ($(stale.south)+(-0.6,0)$);
+      \draw[uarr] ($(v3.north)+(-0.35,0)$) -- ($(v3.north)+(-0.35,0.95)$) -| ($(stale.south)+(0.6,0)$);
+      \draw[darr] (v4.north) -- node[right, font=\tiny\color{mutedgray}] {Bỏ qua} ($(blend.south)+(0.35,0)$);
+      \draw[barr] (blend.south) -- ++(0,-0.32) -| ($(v1.north)+(0.45,0)$);
+      \draw[barr] (blend.south) -- ++(0,-0.32) -| ($(v2.north)+(0.45,0)$);
+      \draw[barr] (blend.south) -- ++(0,-0.32) -| ($(v3.north)+(0.45,0)$);
+
+      % Bottom summary strip
+      \draw[pubslate!35, line width=0.4pt] (-6.6, -1.42) -- (6.6, -1.42);
+      \draw[uarr] (-6.4, -1.65) -- (-5.7, -1.65);
+      \node[right, font=\tiny\color{slateink}] at (-5.65, -1.65) {Upload trọng số cục bộ $\boldsymbol{\theta}_u$};
+      \draw[barr] (-2.1, -1.65) -- (-1.4, -1.65);
+      \node[right, font=\tiny\color{pubgreen}] at (-1.35, -1.65) {Broadcast $\boldsymbol{\theta}_{\mathrm{global}}$ \& đặt lại $\tau_u \leftarrow 0$};
+      \draw[darr] (3.2, -1.65) -- (3.9, -1.65);
+      \node[right, font=\tiny\color{mutedgray}] at (3.95, -1.65) {Ngoài vùng phủ (No stall)};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 14: 3 CƠ CHẾ CỐT LÕI & THUẬT TOÁN 2
+% ------------------------------------------------------------------------------
+\begin{frame}{Ba Cơ chế Tích hợp trong Thuật toán 2 (AF-CDRL)}
+  \framesubtitle{Kết hợp cảm nhận mật độ biên, dừng suy luận sớm và trọng số suy giảm độ cũ}
+  \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \begin{hustbox}{1. Mật độ Xe Đường biên}
+        \scriptsize
+        Đo mật độ xe quanh MEC $j$ trong bán kính $R_{ej} = 500\text{ m}$:
+        \[\rho_{ej}(t) = \frac{|\mathcal{V}_{ej}(t)|}{n_{ej}}.\]
+        \begin{itemize}
+          \item Nối vào vector trạng thái $\mathbf{s}_u(t)$.
+          \item Dự báo sớm rủi ro tắc nghẽn Erlang-C và tăng giá biên.
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{hustbox}{2. Dừng Suy luận Sớm}
+        \scriptsize
+        Đo biến thiên Q-value liên tiếp:
+        \[\Delta Q_t = \frac{\|Q_\theta(\mathbf{s}_t)-Q_\theta(\mathbf{s}_{t-1})\|_2}{\|Q_\theta(\mathbf{s}_{t-1})\|_2 + \epsilon_0}.\]
+        \begin{itemize}
+          \item Nếu $\Delta Q_t < 0.03$ suốt $20$ bước: tái dùng $a_t^* = a_{t-1}^*$.
+          \item Giảm tới $20\%$ năng lượng suy luận mạng nơ-ron.
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{takeawaybox}{3. Trọng số Độ cũ Hàm mũ}
+        \scriptsize
+        Với $\tau_u = k - t_u^{\mathrm{upload}}$, $\alpha = 0.5$:
+        \[w_u(k) = \frac{|\mathcal{D}_u| e^{-\alpha\tau_u}}{\sum_{v \in \mathcal{V}_{\mathrm{act}}} |\mathcal{D}_v| e^{-\alpha\tau_v}}.\]
+        \begin{itemize}
+          \item Triệt tiêu gradient lạc hậu từ xe mất kết nối dài ngày.
+          \item Bảo toàn tính co rút của toán tử Bellman.
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+  \vspace{0.18em}
+  \begin{infobox}{Vòng lặp Thuật toán 2 (mỗi $E_{\mathrm{agg}} = 5$ episodes)}
+    \scriptsize
+    \textbf{Song song trên từng xe $u$:} Quan sát $\mathbf{s}_u$ (có $\boldsymbol{\rho}_e$) $\to$ Kiểm tra Early Stopping $\to$ Giải KKT-DVFS (kèm Erlang-C $W_q$) $\to$ Cập nhật PID \& $\boldsymbol{\theta}_u$ trên buffer riêng $\mathcal{D}_u$.\\
+    \textbf{Tại RSU:} Xác định $\mathcal{V}_{\mathrm{active}}$ $\to$ Nếu $|\mathcal{V}_{\mathrm{active}}| \ge M_{\min}$, tính $w_u(k)$, cập nhật mềm $\boldsymbol{\theta}_{\mathrm{global}}$, phát sóng và đặt lại $t_u^{\mathrm{upload}} \leftarrow k$.
+  \end{infobox}
+\end{frame}
+
+% ==============================================================================
+\section{5. Thực nghiệm và Đánh giá Kết quả}
+% ==============================================================================
+
+% ------------------------------------------------------------------------------
+% SLIDE 15: DỮ LIỆU RIO BUS & ĐỘ LỆCH SIM-TO-REAL
+% ------------------------------------------------------------------------------
+\begin{frame}{Tích hợp Dữ liệu GPS Thực tế Rio Bus và Độ lệch Phân phối}
+  \framesubtitle{Kiểm chứng tính tổng quát hóa ngoài môi trường mô phỏng tổng hợp}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{hustbox}{Quy trình Xử lý Dữ liệu GPS (SMTR / DATA.RIO)}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Dữ liệu thô:} $9.56$ triệu điểm GPS từ $2{,}162$ xe buýt trên $77$ tuyến tại Rio de Janeiro.
+          \item \textbf{Làm sạch:} loại trùng lặp, nhiễu vận tốc $> 120\text{ km/h}$, ngày lễ Carnival; tách chuyến tại khoảng trống $> 180\text{ s}$ $\Rightarrow$ \textbf{$6.94$ triệu điểm sạch}.
+          \item \textbf{Khu vực thực nghiệm:} $1\text{ km}^2$ mật độ cao nhất (Pra\c{c}a da Bandeira), đặt MEC \#0 tại tâm.
+          \item \textbf{Chia theo thời gian:} $108$ cửa sổ huấn luyện và $35$ cửa sổ kiểm thử từ tháng kế tiếp (không rò rỉ dữ liệu).
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{takeawaybox}{Chênh lệch Phân phối Synthetic vs.\ Thực tế}
+        \footnotesize
+        \begin{center}
+          \resizebox{\linewidth}{!}{%
+          \renewcommand{\arraystretch}{1.2}
+          \begin{tabular}{lccc}
+            \toprule
+            \textbf{Chỉ số} & \textbf{Synthetic} & \textbf{Rio Bus} & \textbf{KS ($p$)} \\
+            \midrule
+            Vận tốc TB (m/s) & $13.00$ & $4.42$ & $0.728$ ($<10^{-10}$) \\
+            Lưu trú MEC (s) & $30.62$ & $86.00$ & $0.553$ ($<10^{-10}$) \\
+            \bottomrule
+          \end{tabular}}
+        \end{center}
+        \vspace{0.2em}
+        \begin{itemize}
+          \item Xe thực tế chạy chậm hơn gần $3\times$ do kẹt xe và dừng trạm ($15.9$ vs.\ $46.8\text{ km/h}$).
+          \item Thời gian lưu trú trung vị trong ô phủ sóng MEC dài gấp $2.8\times$ so với mô hình Gauss tổng hợp.
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 16: KẾT QUẢ 1 — HỘI TỤ CHI PHÍ & RÀNG BUỘC (FIG 1)
+% ------------------------------------------------------------------------------
+\begin{frame}{Kết quả 1: Hội tụ Chi phí và Ràng buộc An toàn (Đơn tác nhân)}
+  \framesubtitle{PID-LagrangianDQN giảm tổng chi phí trên mọi cặp huấn luyện–kiểm thử (3 random seeds)}
+  \begin{columns}[c]
+    \begin{column}{0.61\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{fig1_convergence_comparison.png}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{hustbox}{Ma trận Chuyển giao $2\times 2$}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Real $\to$ Real:} $0.14001$ vs.\ $0.14540$ cents (\textbf{$-3.71\%$}).
+          \item \textbf{Real $\to$ Synth:} $0.14139$ vs.\ $0.14546$ cents (\textbf{$-2.80\%$}).
+          \item \textbf{Synth $\to$ Real:} $0.14123$ vs.\ $0.14767$ cents (\textbf{$-4.36\%$}).
+          \item \textbf{Synth $\to$ Synth:} $0.14197$ vs.\ $0.14792$ cents (\textbf{$-4.02\%$}).
+        \end{itemize}
+      \end{hustbox}
+      \vspace{0.25em}
+      \begin{takeawaybox}{Tuân thủ Ràng buộc Cứng}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Vi phạm hạn chót:} $1.85\%$--$2.51\%$ (luôn thấp hơn nhiều so với $\delta_T = 5.0\%$).
+          \item \textbf{Vi phạm năng lượng:} $7.84\%$--$8.07\%$ (dưới ngưỡng $\delta_E = 10.0\%$).
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 17: KẾT QUẢ 2 — SIM-TO-REAL & PHÂN RÃ CHI PHÍ (FIG 3)
+% ------------------------------------------------------------------------------
+\begin{frame}{Kết quả 2: Chuyển giao Sim-to-Real và Phân rã Chi phí}
+  \framesubtitle{Tiết kiệm sâu ở chi phí dịch vụ ($-22.49\%$) và rủi ro rò rỉ ($-33.35\%$), độ lệch chuyển giao chỉ $0.87\%$}
+  \begin{columns}[c]
+    \begin{column}{0.51\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.58\textheight,keepaspectratio]{fig3_sim2real_transfer.png}
+      \vspace{0.2em}
+      \begin{takeawaybox}{Độ bền Sim-to-Real}
+        \scriptsize
+        Đưa mô hình train trên Synthetic sang chạy trực tiếp trên GPS Rio Bus chỉ tăng chi phí \textbf{$0.87\%$} ($0.14123$ vs.\ $0.14001$ cents).
+      \end{takeawaybox}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{hustbox}{Phân rã Chi phí \& Hành vi (Real $\to$ Real)}
+        \scriptsize
+        \resizebox{\linewidth}{!}{%
+        \renewcommand{\arraystretch}{1.15}
+        \begin{tabular}{lccc}
+          \toprule
+          \textbf{Chỉ số} & \textbf{PID-Lag.} & \textbf{Dueling} & \textbf{Chênh lệch} \\
+          \midrule
+          $C_{\mathrm{energy}}$ (cents) & $0.12460$ & $0.12527$ & $-0.53\%$ \\
+          $C_{\mathrm{service}}$ (cents) & $\mathbf{0.01414}$ & $0.01824$ & $\mathbf{-22.49\%}$ \\
+          $C_{\mathrm{security}}$ (cents) & $\mathbf{0.00127}$ & $0.00190$ & $\mathbf{-33.35\%}$ \\
+          \midrule
+          Tỷ lệ chọn MEC & $\mathbf{1.72\%}$ & $2.74\%$ & $\mathbf{-37.23\%}$ \\
+          Khối mã $N_u$ (bit) & $\mathbf{35.38}$ & $27.77$ & $\mathbf{+27.40\%}$ \\
+          Trễ TB (s) & $0.9942$ & $0.9916$ & $+0.26\%$ \\
+          \bottomrule
+        \end{tabular}}
+        \vspace{0.25em}
+        \begin{itemize}
+          \item $C_{\mathrm{energy}}$ chiếm $\sim 89\%$ và đã chạm cận tối ưu nhờ KKT-DVFS.
+          \item \texttt{PID-LagrangianDQN} cắt $37.23\%$ lượt mua MEC đắt tiền và nâng độ dài khóa V2V lên $35.38\text{ bits}$.
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 18: KẾT QUẢ 3 — HEURISTIC BASELINES & ĐỘNG THÁI PID (FIG 2)
+% ------------------------------------------------------------------------------
+\begin{frame}{Kết quả 3: Đối sánh Heuristic và Hiệu quả Giảm chấn PID}
+  \framesubtitle{Chứng minh tính bất khả thi của các luật cố định và sự hội tụ mượt của nhân tử $\lambda_T, \lambda_E$}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \begin{hustbox}{Đối sánh 5 Heuristic (Tập Kiểm thử Rio Bus)}
+        \scriptsize
+        \resizebox{\linewidth}{!}{%
+        \renewcommand{\arraystretch}{1.15}
+        \begin{tabular}{lccc}
+          \toprule
+          \textbf{Chính sách} & \textbf{Chi phí} & \textbf{Viol. T} & \textbf{Viol. E} \\
+          \midrule
+          \textbf{PID-Lagrangian} & $\mathbf{0.14001}$ & $\mathbf{1.90\%}$ & $\mathbf{8.05\%}$ \\
+          DuelingDQN & $0.14540$ & $1.88\%$ & $8.08\%$ \\
+          Greedy & $0.14256$ & $2.13\%$ & $6.58\%$ \\
+          All-Local & $0.14907$ & $2.92\%$ & \textcolor{hustred}{$\mathbf{10.43\%}$} \\
+          All-AUX & $0.15655$ & \textcolor{hustred}{$\mathbf{7.54\%}$} & $8.31\%$ \\
+          Random & $0.29971$ & \textcolor{hustred}{$\mathbf{11.02\%}$} & $9.42\%$ \\
+          All-MEC & $0.59541$ & \textcolor{hustred}{$\mathbf{23.67\%}$} & \textcolor{hustred}{$\mathbf{18.98\%}$} \\
+          \bottomrule
+        \end{tabular}}
+        \vspace{0.25em}
+        \begin{itemize}
+          \item \texttt{All-MEC}: tăng chi phí $+325\%$ do phình bản mã Paillier $2\times$.
+          \item \texttt{All-Local}: vượt ngưỡng pin ($10.43\% > 10\%$); \texttt{All-AUX}: rớt hạn chót $7.54\%$.
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.56\textheight,keepaspectratio]{fig2_pid_multiplier_dynamics.png}
+      \vspace{0.15em}
+      \begin{takeawaybox}{Động thái Hội tụ của $\lambda_T$}
+        \scriptsize
+        Vi phạm ban đầu ($11.7\%$) đẩy $\lambda_T: 1.00 \to 1.09$; khi chính sách thích nghi, khâu vi phân $+K_D \Delta e_k$ kéo mượt $\lambda_T$ về cân bằng ($\approx 0.876$), triệt tiêu dao động vòng lặp.
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 19: KẾT QUẢ 4 — ĐA TÁC NHÂN TẢI CAO AF-CDRL VS FEDAVG (FIG 4)
+% ------------------------------------------------------------------------------
+\begin{frame}{Kết quả 4: Đa tác nhân Tải cao — AF-CDRL vs.\ FedAvg Đồng bộ}
+  \framesubtitle{Kịch bản tải cao ($U=15, \lambda=1.0\text{ tasks/s}, s_u \in [300, 1000]\text{ kbit}$, 5 agents, $E_{\mathrm{agg}}=5$, 150 episodes)}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.73\textheight,keepaspectratio]{fig4_af_cdrl_vs_fedavg.png}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{hustbox}{Tổng hợp Hội tụ (20 Episodes cuối)}
+        \scriptsize
+        \resizebox{\linewidth}{!}{%
+        \renewcommand{\arraystretch}{1.15}
+        \begin{tabular}{lcc}
+          \toprule
+          \textbf{Chỉ số} & \textbf{FedAvg} & \textbf{AF-CDRL} \\
+          \midrule
+          Reward cuối & $-182.92{\pm}2.16$ & $\mathbf{-181.90{\pm}3.71}$ \\
+          Bellman Loss & $0.0282$ & $\mathbf{0.0255}$ (\textbf{$-9.57\%$}) \\
+          Vi phạm T & $3.45\%$ & $\mathbf{4.03\%}$ ($<5\%$) \\
+          Trễ Task (s) & $0.9954\text{ s}$ & $\mathbf{0.9944\text{ s}}$ \\
+          \bottomrule
+        \end{tabular}}
+      \end{hustbox}
+      \vspace{0.25em}
+      \begin{takeawaybox}{Điểm nổi bật trên đồ thị}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Vượt trên cả 3 tiêu chí tối ưu:} Reward cao hơn, Bellman Loss thấp hơn xuyên suốt từ Ep 20 ($-9.57\%$), không chờ straggler.
+          \item \textbf{Ổn định độ trễ:} loại bỏ các đỉnh gai $0.9970\text{ s}$ của \texttt{FedAvg} ở Ep 130--140.
+          \item \textbf{Hiệu quả Pareto:} bám sát biên $\delta_T=5\%$ hơn để đổi lấy chi phí tốt hơn.
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+\section{6. Kết luận và Hướng Phát triển}
+% ==============================================================================
+
+% ------------------------------------------------------------------------------
+% SLIDE 20: KẾT LUẬN & LỘ TRÌNH PAPER 2
+% ------------------------------------------------------------------------------
+\begin{frame}{Kết luận Paper 1 và Lộ trình Mở rộng sang Paper 2}
+  \framesubtitle{Tổng hợp kết quả đã kiểm chứng và các bài toán mở cho giai đoạn kế tiếp}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{hustbox}{Đóng góp đã kiểm chứng (Paper 1)}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Kết hợp DRL + Tối ưu lồi:} giải KKT-DVFS trong $O(1)$ đi cùng bảo mật 2 tầng (Paillier MEC + Mã khối V2V).
+          \item \textbf{An toàn không cần dò hệ số phạt:} \texttt{PID-LagrangianDQN} giảm $3.71\%$--$4.36\%$ tổng chi phí, cắt $22.49\%$ phí dịch vụ và $33.35\%$ chi phí rủi ro.
+          \item \textbf{Kiểm chứng Sim-to-Real:} khoảng cách chuyển giao chỉ $0.87\%$ trên $6.94$ triệu điểm GPS Rio Bus.
+          \item \textbf{Phân tán bất đồng bộ (AF-CDRL):} thắng \texttt{FedAvg} về Reward, giảm $-9.57\%$ Bellman Loss, ổn định trễ dưới tải cao.
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{takeawaybox}{Hướng mở rộng (Lộ trình Paper 2)}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Hybrid PPO-Lagrangian:} xuất trực tiếp $\alpha_l, \beta, p_m$ liên tục (phân phối Beta), loại bỏ sai số lượng tử hóa trên đường cong $E_{\mathrm{loc}} \propto \alpha_l^3$.
+          \item \textbf{Federated Critic + Personalized Local Actor:} chia sẻ mạng Critic toàn cục nhưng cá nhân hóa Actor cho từng loại xe Non-IID, giảm $\sim 50\%$ băng thông tải lên.
+          \item \textbf{Hierarchical FL (3 tầng):} điều phối phân tầng Xe $\leftrightarrow$ Đa RSU $\leftrightarrow$ Cloud.
+          \item \textbf{Anti-Byzantine Aggregation:} kết hợp lọc Cosine/Trimmed-Mean với chiết khấu độ cũ chống tấn công đầu độc mô hình.
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 21: TÀI LIỆU THAM KHẢO CHÍNH
+% ------------------------------------------------------------------------------
+\begin{frame}{Tài liệu Tham khảo Chính}
+  \framesubtitle{Các công trình nền tảng và mở rộng được trích dẫn trong Paper 1}
+  \scriptsize
+  \begin{itemize}
+    \setlength{\itemsep}{4pt}
+    \item \textbf{[A]} J. Xue, J. Yao, and J. Wang, ``A dynamic pricing scheme for secure offloading and resource allocation based on the Internet of Vehicles,'' \emph{Ad Hoc Networks}, vol.~161, 103545, 2024.
+    \item \textbf{[B]} H. Xiao et al., ``Joint optimization of security strength and resource allocation for computation offloading in vehicular edge computing,'' \emph{IEEE Trans. Wireless Commun.}, vol.~22, no.~12, pp.~8751--8765, Dec. 2023.
+    \item \textbf{[P1]} S. Shen et al., ``Asynchronous federated deep-reinforcement-learning-based dependency task offloading for UAV-assisted vehicular networks,'' \emph{IEEE Internet Things J.}, vol.~11, no.~19, pp.~31561--31574, Oct. 2024.
+    \item \textbf{[P2]} H. Wu, A. Gu, and Y. Liang, ``Federated reinforcement learning-empowered task offloading for large models in vehicular edge computing,'' \emph{IEEE Trans. Veh. Technol.}, vol.~74, no.~2, pp.~1979--1991, Feb. 2025.
+    \item \textbf{[P3]} X. Chen et al., ``Multi-agent collaboration for vehicular task offloading using federated deep reinforcement learning,'' \emph{IEEE Trans. Mobile Comput.}, vol.~24, no.~9, pp.~8856--8871, Sept. 2025.
+    \item \textbf{[PID]} A. Stooke, J. Achiam, and P. Abbeel, ``Responsive safety in reinforcement learning by PID Lagrangian methods,'' in \emph{Proc. ICML}, PMLR vol.~119, pp.~9133--9143, 2020.
+    \item \textbf{[RCPO]} C. Tessler, D. J. Mankowitz, and S. Mannor, ``Reward constrained policy optimization,'' in \emph{Proc. ICLR}, 2019.
+    \item \textbf{[FedAvg]} H. B. McMahan et al., ``Communication-efficient learning of deep networks from decentralized data,'' in \emph{Proc. AISTATS}, PMLR vol.~54, pp.~1273--1282, 2017.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 22: CẢM ƠN & Q&A (HUST OFFICIAL CLOSING COVER)
+% ------------------------------------------------------------------------------
+\begin{frame}[noframenumbering,Thank]
+  \begin{columns}[c]
+    \begin{column}{0.38\textwidth}
+      % Vùng đỏ nhận diện HUST bên trái (bg-169-5.png)
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \raggedright
+      \vspace*{0.8cm}
+      {\fontsize{26}{32}\selectfont\bfseries\color{hustred}Cảm ơn Thầy/Cô\\và các bạn!\par}
+      \vspace{0.5cm}
+      {\Large\color{hustblack}Trao đổi \& Giải đáp câu hỏi (Q\&A)\par}
+      \vspace{1.1cm}
+      {\footnotesize\color{mutedgray}Mã nguồn, dữ liệu thực nghiệm và bản thảo Paper 1:\par}
+      \vspace{3pt}
+      {\footnotesize\texttt{\color{hustblack}github.com/Linh126-minari/LabEdgeComputing\_Paper1}\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% PHỤ LỤC (APPENDIX — HỖ TRỢ TRẢ LỜI HỘI ĐỒNG)
+% ==============================================================================
+\appendix
+
+% ------------------------------------------------------------------------------
+% SLIDE 23: PHỤ LỤC A — GIẢI THÍCH THAM SỐ & CƠ SỞ HIỆU CHỈNH
+% ------------------------------------------------------------------------------
+\begin{frame}[noframenumbering]{Phụ lục A: Giải thích Tham số và Cơ sở Hiệu chỉnh Vật lý}
+  \framesubtitle{Lý do lựa chọn và hiệu chuẩn các tham số nền tảng trong \texttt{params\_master.yaml}}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{infobox}{Hiệu chỉnh Kênh truyền \& Năng lượng}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Độ lợi tham chiếu $\delta_0 = 4.75\times 10^{-2}$ ($d_0 = 1\text{ m}$):}
+          Bài gốc [A] không nêu $d_0$ khiến $\mathrm{SNR} \approx 0$ ở $d \ge 100\text{ m}$. Hiệu chỉnh để $\mathrm{SNR}(100\text{ m}) \approx 25\text{ dB}$, $\mathrm{SNR}(300\text{ m}) \approx 6\text{ dB}$, tốc độ $\approx 8\text{ Mbps}$.
+          \item \textbf{Điện dung CMOS $\kappa = 5\times 10^{-28}\text{ W}\cdot\text{s}^3/\text{cycles}^3$:}
+          Với $10^{-27}$, $26\%$ trạng thái không tồn tại hành động thỏa $E_{\max} = 0.4\text{ J}$. Với $5\times 10^{-28}$ + KKT-DVFS, tỷ lệ khả thi đạt $93\%$ và offload tối ưu ở $43\%$ trạng thái.
+          \item \textbf{Phân cấp CPU ($1 < 2 < 3\text{ GHz}$):}
+          Đảm bảo biên mạnh hơn xe ($F_{\mathrm{MEC}} > F_{\mathrm{AUX}} > F^{\mathrm{loc}}$) để bài toán đánh đổi offload có ý nghĩa vật lý.
+        \end{itemize}
+      \end{infobox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{hustbox}{Hiệu chỉnh Bảo mật \& Kinh tế}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Tách biệt khóa Paillier ($1024\text{ bit}$) và khối V2V ($N_u \in \{8..64\}\text{ bit}$):}
+          Khắc phục nhầm lẫn khi gộp hai công thức mật mã từ [A] và [B]; $N_f = 64\text{ bit}$ là độ dài khung tối đa theo [B].
+          \item \textbf{Số kẻ nghe lén vật lý ($K = 11$ xe/$1\text{ km}^2$):}
+          Khớp kỳ vọng lý thuyết $\mathbb{E}[n_u^e] \approx 0.785$ trong bán kính $150\text{ m}$ theo [B] Eq.(8), tạo biến thiên $n_u^e$ thực sự theo vị trí xe.
+          \item \textbf{Đơn giá rủi ro $\varpi_s = 10^{-7}\text{ cents/bit}$:}
+          Đưa $C_{\mathrm{security}}$ cùng bậc độ lớn với $C_{\mathrm{service}}$ để tác nhân thực sự điều chỉnh $N_u$ theo mật độ kẻ nghe lén.
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 24: PHỤ LỤC B — GIẢI THÍCH CHI TIẾT SỐ LIỆU THỰC NGHIỆM
+% ------------------------------------------------------------------------------
+\begin{frame}[noframenumbering]{Phụ lục B: Giải thích Chi tiết Các Số liệu Thực nghiệm}
+  \framesubtitle{Cơ sở kỹ thuật đằng sau các con số chính và thiết kế kịch bản tải cao (Option 2)}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{hustbox}{Diễn giải Kết quả Đơn tác nhân (Bảng 2 \& 3)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Vì sao $C_{\mathrm{energy}}$ chiếm $\sim 89\%$ và chỉ giảm $0.53\%$?}
+          Vì cả 2 mô hình đều dùng chung bộ giải KKT-DVFS dạng đóng nên năng lượng đã tiệm cận cận dưới vật lý. Khác biệt thực sự nằm ở $C_{\mathrm{service}}$ ($-22.49\%$) và $C_{\mathrm{security}}$ ($-33.35\%$).
+          \item \textbf{Vì sao \texttt{All-MEC} tăng chi phí $+325\%$ và rớt $23.67\%$ hạn chót?}
+          Mã hóa Paillier tốn $800\text{ cycles/bit}$ trên CPU xe $1\text{ GHz}$ và phình bản mã $2\times$, làm nghẽn kênh uplink khi xe ở xa RSU.
+          \item \textbf{Vì sao độ lệch Sim-to-Real chỉ $0.87\%$ dù vận tốc lệch $3\times$?}
+          Vì trạng thái $\mathbf{s}_t$ truyền trực tiếp khoảng cách $d_{u,j}$, hạn chót hiệu dụng $\tau_{\mathrm{eff}}$ và tốc độ kênh $R_{u,j}$ đã chuẩn hóa.
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{takeawaybox}{Diễn giải Kịch bản Tải cao AF-CDRL (Bảng 4)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Cơ sở chọn kịch bản tải cao (Option 2):}
+          Qua kiểm chuẩn khả thi (\texttt{calibrate\_energy.py}), chọn $U=15$, $\lambda=1.0\text{ tasks/s}$, $s_u \in [300,1000]\text{ kbit}$ cho độ khả thi $84.5\%$ — đủ nặng để kích hoạt hàng đợi Erlang-C nhưng vẫn khả giải.
+          \item \textbf{Vì sao Viol. T của AF-CDRL ($4.03\%$) cao hơn FedAvg ($3.45\%$) nhưng vẫn tốt hơn?}
+          Cả hai đều an toàn dưới ngưỡng $\delta_T = 5.0\%$. \texttt{FedAvg} bị bảo thủ thừa biên an toàn ($1.55\%$), trong khi AF-CDRL bám sát biên Pareto ($4.03\%$) để đạt Reward cao hơn, Loss thấp hơn ($-9.57\%$) và trễ ổn định hơn ($0.9944\text{ s}$).
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

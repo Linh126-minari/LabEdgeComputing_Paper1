@@ -37,3 +37,14 @@ paper/*.fls
 paper/*.out
 paper/*.synctex.gz
 paper/*.toc
+slides/*.aux
+slides/*.bbl
+slides/*.blg
+slides/*.fdb_latexmk
+slides/*.fls
+slides/*.nav
+slides/*.out
+slides/*.snm
+slides/*.synctex.gz
+slides/*.toc
+slides/*.vrb

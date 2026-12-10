@@ -24,6 +24,12 @@ LabEdgeComputing_Paper1/
 │   ├── references.bib
 │   ├── params_table.tex
 │   └── figures/            # Publication-quality figures (300 DPI)
+├── slides/                 # HUST-branded LaTeX Beamer presentation (24 slides)
+│   ├── presentation.tex    # Detailed deck with IEEE-style TikZ diagrams & Appendix
+│   ├── presentation.pdf    # Compiled 16:9 presentation PDF
+│   ├── beamer*hust.sty     # Custom HUST Beamer theme files
+│   ├── res/                # Official HUST 16:9 visual assets
+│   └── figures/            # Experimental figures (300 DPI)
 ├── configs/                # Hydra configs + params_master.yaml (single source of truth)
 ├── src/                    # Core simulator, agents, federated aggregators, baselines, security
 │   ├── env/                # VehicularEdgeEnvironment, Erlang-C queueing, channel, mobility
@@ -96,7 +102,15 @@ pdflatex LabEdgeComputing.tex
 pdflatex LabEdgeComputing.tex
 ```
 
-### 5. Run Tests
+### 5. Compile Presentation Slides (HUST Beamer)
+Compile `slides/presentation.tex` locally (2 passes for TOC & page totals) using MiKTeX or TeX Live:
+```bash
+cd slides
+pdflatex presentation.tex
+pdflatex presentation.tex
+```
+
+### 6. Run Tests
 ```bash
 pytest tests/
 ```
