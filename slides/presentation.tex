@@ -670,6 +670,47 @@
 \end{frame}
 
 % ------------------------------------------------------------------------------
+% SLIDE 11 (NEW): PHÂN TÍCH KỸ 3 TẦNG HUẤN LUYỆN, BUFFER Du & VÍ DỤ GIẢI MÃ at
+% ------------------------------------------------------------------------------
+\begin{frame}{Giải thích Chi tiết Ba Tầng Huấn luyện và Ví dụ Giải mã $a_t$}
+  \framesubtitle{Cơ chế cập nhật trọng số, cấu trúc mẫu trong Replay Buffer $\mathcal{D}_u$ và cách ánh xạ từ $Q$-value sang $a_t$}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{hustbox}{Chi tiết Kỹ thuật 3 Tầng trong Mã nguồn (\texttt{policy.py})}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{Tầng (a) — Masked $\epsilon$-greedy:} \emph{Explore ($\epsilon$)} chỉ bốc trong tập $m_{t,a}=1$; \emph{Exploit ($1-\epsilon$)} gán $Q \leftarrow -\infty$ cho bit $0$ rồi lấy $\arg\max$.
+          \item \textbf{Tầng (b) — Hai thang thời gian (2-Timescale):}
+          \emph{Thang nhanh (bước $t$)} giải KKT-DVFS $O(1)$ + Erlang-C, tính $r_t^{\mathrm{eff}} = -C_u - \lambda_T v_T - \lambda_E v_E$;
+          \emph{Thang chậm (cuối episode $k$)} cập nhật $(\lambda_T, \lambda_E)$ bằng PID.
+          \item \textbf{Tầng (c) — Replay Buffer $\mathcal{D}_u$ ($10^5$ mẫu):} mỗi mẫu gồm 7 trường $(\mathbf{s}_t, a_t, r_t^{\mathrm{eff}}, \mathbf{s}_{t+1}, d_t, \Delta t_t, \mathbf{m}_{t+1})$ nằm hoàn toàn cục bộ trên xe.
+          \item \textbf{Semi-MDP Discount:} $\gamma_{\mathrm{eff}} = \gamma^{\Delta t_t / dt}$ phản ánh khoảng cách thời gian thực giữa 2 tác vụ Poisson.
+          \item \textbf{Cập nhật Trọng số \& Target:} tối ưu \textbf{Huber Loss} + cắt gradient (\texttt{max\_norm=1.0}) bằng Adam ($\mathrm{lr}=10^{-3}$); hard-copy $\boldsymbol{\theta}^- \leftarrow \boldsymbol{\theta}$ mỗi $100$ bước.
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{infobox}{Ví dụ Số: Chuyển 800 $Q$-values sang $a_t$}
+        \scriptsize
+        Xe đang \textbf{ngoài vùng phủ MEC} ($m_{200} = 0$, $m_{306} = 1$):
+        \begin{enumerate}\setlength{\itemsep}{1.5pt}
+          \item \textbf{$Q$ thô:} $q_{200}\ (\text{MEC}) = -0.11 > q_{306}\ (\text{AUX}) = -0.14$.
+          \item \textbf{Sau Mask:} $q_{200} \leftarrow -\infty \Rightarrow \arg\max$ chọn \textbf{\texttt{idx = 306}}.
+          \item \textbf{Giải mã \texttt{unravel\_index(306,(10,2,10,4))}}:
+          \begin{itemize}\scriptsize\setlength{\itemsep}{0.5pt}
+            \item $306 \div 80 = \mathbf{3}$ (dư $66$) $\Rightarrow \alpha_l \approx 33\%$ cục bộ.
+            \item $66 \div 40 = \mathbf{1}$ (dư $26$) $\Rightarrow b = 1$ (chọn \textbf{AUX}).
+            \item $26 \div 4 = \mathbf{6}$ (dư $2$) $\Rightarrow \beta \approx 70\%$ CPU AUX.
+            \item $2 \div 1 = \mathbf{2} \Rightarrow N_u = \mathbf{32\text{ bits}}$ (mã V2V).
+          \end{itemize}
+        \end{enumerate}
+        $\Rightarrow$ Hành động khả thi $a_t = [3, 1, 6, 2]$.
+      \end{infobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
 % SLIDE 11: CHI TIẾT CẤU TRÚC MẠNG DUELING DDQN & KHÔNG GIAN MDP
 % ------------------------------------------------------------------------------
 \begin{frame}{Chi tiết Cấu trúc Mạng Nơ-ron và Không gian MDP}
@@ -716,6 +757,59 @@
           $a_t = [\alpha_l\ (10),\; b\ (2),\; \beta\ (10),\; N_u\ (4)]$.
           \item \textbf{Action Masking:} gán $Q(\mathbf{s}_t, a) \leftarrow -\infty$ cho các đích ngoài vùng phủ hoặc hết tài nguyên rỗi.
         \end{itemize}
+      \end{hustbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 13 (NEW): TỪ ĐIỂN KÝ HIỆU TOÁN HỌC & Ý NGHĨA VẬT LÝ
+% ------------------------------------------------------------------------------
+\begin{frame}{Bảng Ký hiệu Toán học và Ý nghĩa Vật lý Trọng tâm}
+  \framesubtitle{Hệ thống hóa toàn bộ ký hiệu dùng trong mô hình hệ thống, tối ưu lồi và học liên kết}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{infobox}{Ký hiệu Tác vụ, Kênh truyền \& Bảo mật}
+        \scriptsize
+        \resizebox{\linewidth}{!}{%
+        \renewcommand{\arraystretch}{1.12}
+        \begin{tabular}{ll}
+          \toprule
+          \textbf{Ký hiệu} & \textbf{Ý nghĩa vật lý / vai trò} \\
+          \midrule
+          $\Gamma_u(t)=(s_u,c_u,\tau_u)$ & Tác vụ: kích thước (bit), độ phức tạp (cyc/bit), hạn chót (s) \\
+          $\alpha_u^{(l)}, \alpha_u^{(j)}, \alpha_u^{(n)}$ & Tỷ lệ chia tải cục bộ, MEC và xe hỗ trợ AUX \\
+          $\beta_u \in (0,1]$ & Tỷ lệ CPU thuê trên nút biên đã chọn \\
+          $\tau_{\mathrm{eff}}, \omega$ & Hạn chót hiệu dụng (s) và hệ số khẩn cấp $\frac{1}{1+\tau_{\mathrm{eff}}}$ \\
+          $R_{u,j}, R_{u,n}$ & Tốc độ truyền uplink V2I và liên kết V2V (bit/s) \\
+          $h_{u,j}, \xi_{u,j}$ & Độ lợi kênh truyền và hệ số fading Rayleigh \\
+          $c^{\mathrm{en}}, q^{\mathrm{en}}(N_u)$ & Chu kỳ mã hóa Paillier (MEC) và mã khối động (V2V) \\
+          $N_u, N_f, n_u^e$ & Độ dài khối V2V, khung tối đa (64 bit), số kẻ nghe lén \\
+          $S_u^{(b)}, \varpi_s$ & Độ mạnh bảo mật và đơn giá phạt rò rỉ (cents/bit) \\
+          \bottomrule
+        \end{tabular}}
+      \end{infobox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{hustbox}{Ký hiệu Hàng đợi, DVFS, PID \& AF-CDRL}
+        \scriptsize
+        \resizebox{\linewidth}{!}{%
+        \renewcommand{\arraystretch}{1.12}
+        \begin{tabular}{ll}
+          \toprule
+          \textbf{Ký hiệu} & \textbf{Ý nghĩa vật lý / vai trò} \\
+          \midrule
+          $n_c, \Lambda_j, \rho_j$ & Số nhân MEC (4), lưu lượng đến, hệ số tải mỗi nhân \\
+          $P_Q, W_q^{(j)}$ & Xác suất xếp hàng Erlang-C và thời gian chờ TB (s) \\
+          $f_{\mathrm{en}}^*, f_l^*$ & Tần số CPU mã hóa \& tính cục bộ tối ưu KKT-DVFS \\
+          $\kappa, E_{\max}$ & Điện dung CMOS ($5{\times}10^{-28}$) và ngân sách pin ($0.4\text{ J}$) \\
+          $g_b(t), \lambda_{\mathrm{res}}$ & Đơn giá biên động theo tải và hệ số mức thuê $\beta_u$ \\
+          $\lambda_T, \lambda_E, I_k$ & Nhân tử Lagrangian (trễ, pin) và trạng thái tích phân PID \\
+          $\delta_T, \delta_E, e_k$ & Ngưỡng vi phạm cho phép ($5\%, 0\text{ J}$) và sai số cuối Ep. \\
+          $\rho_{ej}(t), \Delta Q_t$ & Mật độ xe đường biên và độ lệch $Q$ dừng suy luận sớm \\
+          $\tau_u, w_u(k), \gamma_{\mathrm{fed}}$ & Độ cũ (số vòng trễ), trọng số chiết khấu, hệ số trộn mềm \\
+          \bottomrule
+        \end{tabular}}
       \end{hustbox}
     \end{column}
   \end{columns}
@@ -1071,6 +1165,40 @@
 \end{frame}
 
 % ------------------------------------------------------------------------------
+% SLIDE 21 (NEW): PHÂN TÍCH CHUYÊN SÂU KẾT QUẢ ĐƠN TÁC NHÂN
+% ------------------------------------------------------------------------------
+\begin{frame}{Phân tích Chuyên sâu Kết quả Thực nghiệm Đơn tác nhân}
+  \framesubtitle{Lý giải bản chất vật lý và kinh tế đằng sau mức giảm chi phí, độ bền Sim-to-Real và lỗi của Heuristic}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{hustbox}{1. Nguồn gốc Mức Tiết kiệm của \texttt{PID-LagrangianDQN}}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{$C_{\mathrm{energy}}$ chiếm $89\%$ (chỉ lệch $0.53\%$):} cả 2 mô hình dùng chung bộ giải lồi \textbf{KKT-DVFS}, nên năng lượng cục bộ đã chạm sát cận dưới vật lý.
+          \item \textbf{Thoát bẫy phòng thủ của phạt cứng:} \texttt{DuelingDQN} ($\lambda_p=100$) sợ rớt hạn chót nên mua MEC nhiều ($2.74\%$). \texttt{PID-LagrangianDQN} giữ $\lambda_T \approx 0.876$ $\Rightarrow$ \textbf{cắt $37.23\%$ lượt MEC}, giảm \textbf{$-22.49\%$ phí dịch vụ}.
+          \item \textbf{Tăng bảo mật V2V ($-33.35\%$ rủi ro):} phần chi phí tiết kiệm cho phép nâng độ dài khối V2V từ $27.77 \to \mathbf{35.38\text{ bits}}$ ($+27.40\%$).
+        \end{itemize}
+      \end{hustbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{takeawaybox}{2. Độ bền Sim-to-Real ($0.87\%$) \& Lỗi của 5 Heuristic}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item \textbf{Vì sao chuyển giao chỉ lệch $0.87\%$ dù vận tốc lệch $3\times$?} Chính sách dựa trên \textbf{đại lượng bất biến vật lý} đã chuẩn hóa ($d_{u,j}, \tau_{\mathrm{eff}}, R_{u,j}$), không học thuộc quỹ đạo GPS.
+          \item \textbf{Nguyên nhân mọi luật Heuristic tĩnh đều thất bại:}
+          \begin{itemize}\setlength{\itemsep}{0.5pt}
+            \item \texttt{All-MEC}: Paillier $800\text{ cyc/bit}$ + phình $2\times$ $\Rightarrow$ phí $+325\%$, rớt $23.67\%$.
+            \item \texttt{All-Local}: tác vụ lớn ép $f_l \to F^{\mathrm{loc}}$ gây vỡ pin ($10.43\% > 10\%$).
+            \item \texttt{All-AUX}: đứt liên kết V2V khi đổi tốc $\Rightarrow$ rớt $7.54\%$ hạn chót.
+            \item \texttt{Greedy}: tối ưu thiển cận $\Rightarrow$ phí dịch vụ cao hơn $30\%$.
+          \end{itemize}
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
 % SLIDE 19: KẾT QUẢ 4 — ĐA TÁC NHÂN TẢI CAO AF-CDRL VS FEDAVG (FIG 4)
 % ------------------------------------------------------------------------------
 \begin{frame}{Kết quả 4: Đa tác nhân Tải cao — AF-CDRL vs.\ FedAvg Đồng bộ}
@@ -1103,6 +1231,37 @@
           \item \textbf{Vượt trên cả 3 tiêu chí tối ưu:} Reward cao hơn, Bellman Loss thấp hơn xuyên suốt từ Ep 20 ($-9.57\%$), không chờ straggler.
           \item \textbf{Ổn định độ trễ:} loại bỏ các đỉnh gai $0.9970\text{ s}$ của \texttt{FedAvg} ở Ep 130--140.
           \item \textbf{Hiệu quả Pareto:} bám sát biên $\delta_T=5\%$ hơn để đổi lấy chi phí tốt hơn.
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 23 (NEW): PHÂN TÍCH CHUYÊN SÂU 4 ĐỒ THỊ ĐA TÁC NHÂN AF-CDRL
+% ------------------------------------------------------------------------------
+\begin{frame}{Phân tích Chuyên sâu Bốn Biểu đồ Đa tác nhân (AF-CDRL)}
+  \framesubtitle{Giải thích cơ chế tạo nên ưu thế về tốc độ hội tụ, sai số Bellman, biên an toàn Pareto và độ ổn định trễ}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{infobox}{1. Hội tụ Reward \& Sai số Bellman (Đồ thị a, b)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Bứt tốc sớm ở Ep 30--55 (Đồ thị a):}
+          \texttt{FedAvg} bị chậm nhịp do phải chờ các xe ngoài vùng phủ hoàn tất đồng bộ. AF-CDRL tổng hợp ngay trên tập $\mathcal{V}_{\mathrm{active}}$, giúp đường Reward leo nhanh hơn và chốt cao hơn ($-181.90$ vs.\ $-182.92$).
+          \item \textbf{Bellman Loss thấp xuyên suốt $-9.57\%$ (Đồ thị b):}
+          Từ Ep 20 đến Ep 150, AF-CDRL luôn nằm dưới \texttt{FedAvg} ($0.0255$ vs.\ $0.0282$). Trọng số $w_u \propto |\mathcal{D}_u| e^{-0.5\tau_u}$ giảm mạnh ảnh hưởng của các xe mất sóng lâu ngày, ngăn trôi gradient làm nhiễu hàm giá trị $Q$.
+        \end{itemize}
+      \end{infobox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{takeawaybox}{2. Biên An toàn Pareto \& Ổn định Độ trễ (Đồ thị c, d)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Hiệu quả Pareto trên Vi phạm Hạn chót (Đồ thị c):}
+          Dưới kịch bản tải cao Option 2 (độ khả thi $84.5\%$), cả 2 phương pháp đều giữ an toàn dưới $\delta_T = 5.0\%$. AF-CDRL tiến sát biên hơn ($4.03\%$ vs.\ $3.45\%$) thay vì để dư biên an toàn quá mức, đổi lấy chi phí kinh tế tốt hơn.
+          \item \textbf{Triệt tiêu đỉnh gai độ trễ (Đồ thị d):}
+          \texttt{FedAvg} xuất hiện các gai trễ $0.9970\text{ s}$ ở Ep 130--140 khi nhiều xe dồn vào MEC cùng lúc. AF-CDRL giữ trễ mượt ở $0.9944\text{ s}$ nhờ phối hợp \textbf{cảm nhận mật độ $\rho_{ej}$} + \textbf{hàng đợi Erlang-C} + \textbf{Early Stopping}.
         \end{itemize}
       \end{takeawaybox}
     \end{column}
